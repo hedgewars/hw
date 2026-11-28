@@ -117,6 +117,7 @@ class HWNewNet : public QObject {
   void NickRegistered(const QString &nick);
   void NickNotRegistered(const QString &nick);
   void NickTaken(const QString &nick);
+  void NickChanged(const QString &nick);
   void AuthFailed();
   void EnteredGame();
   void LeftRoom(const QString &reason);

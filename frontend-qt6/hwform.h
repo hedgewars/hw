@@ -114,6 +114,7 @@ class HWForm : public QMainWindow {
   void NetNickRegistered(const QString &nick);
   void NetNickNotRegistered(const QString &nick);
   void NetNickTaken(const QString &nick);
+  void NetNickChanged(const QString &nick);
   void NetAuthFailed();
   void askRoomPassword();
   bool RetryDialog(const QString &title, const QString &label);

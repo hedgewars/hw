@@ -284,9 +284,14 @@ void HWNewNet::ParseCmd(const QStringList& lst) {
   }
 
   if (lst[0] == QLatin1String("NICK")) {
+    if (lst.size() < 2) {
+      qCWarning(log) << "Net: Bad NICK message";
+      return;
+    }
     mynick = lst[1];
     m_playersModel->setNickname(mynick);
     m_nick_registered = false;
+    Q_EMIT NickChanged(mynick);
     return;
   }
 

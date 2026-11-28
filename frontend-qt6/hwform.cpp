@@ -1335,8 +1335,14 @@ void HWForm::NetNickTaken(const QString &nick) {
   config->setValue(QStringLiteral("net/nick"), newNick);
   config->updNetNick();
 
+  ui.pageRoomsList->setUser(newNick);
+  ui.pageNetGame->setUser(newNick);
+}
+
+void HWForm::NetNickChanged(const QString &nick) {
   ui.pageRoomsList->setUser(nick);
   ui.pageNetGame->setUser(nick);
+  ui.pageOptions->editNetNick->setText(nick);
 }
 
 void HWForm::NetAuthFailed() {
@@ -1450,6 +1456,8 @@ void HWForm::_NetConnect(const QString &hostName, quint16 port, bool useTls,
   connect(hwnet.data(), &HWNewNet::NickNotRegistered, this,
           &HWForm::NetNickNotRegistered, Qt::QueuedConnection);
   connect(hwnet.data(), &HWNewNet::NickTaken, this, &HWForm::NetNickTaken,
+          Qt::QueuedConnection);
+  connect(hwnet.data(), &HWNewNet::NickChanged, this, &HWForm::NetNickChanged,
           Qt::QueuedConnection);
   connect(hwnet.data(), &HWNewNet::AuthFailed, this, &HWForm::NetAuthFailed,
           Qt::QueuedConnection);
