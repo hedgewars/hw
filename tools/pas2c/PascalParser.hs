@@ -43,8 +43,19 @@ unit = do
     comments
     int <- interface
     impl <- implementation
+    initBlk <- optionMaybe $ do
+        try $ string' "initialization" >> notFollowedBy alphaNum
+        comments
+        ps <- manyTill phrase (lookAhead $ choice [try (string' "finalization" >> notFollowedBy alphaNum), try (string' "end.")])
+        return $ Phrases ps
+    finBlk <- optionMaybe $ do
+        try $ string' "finalization" >> notFollowedBy alphaNum
+        comments
+        ps <- manyTill phrase (lookAhead $ try (string' "end."))
+        return $ Phrases ps
+    string' "end."
     comments
-    return $ Unit name int impl Nothing Nothing
+    return $ Unit name int impl initBlk finBlk
 
 
 reference :: Parsec String u Reference
@@ -389,7 +400,6 @@ implementation = do
     u <- uses
     comments
     tv <- typeVarDeclaration True
-    string' "end."
     comments
     return $ Implementation u (TypesAndVars tv)
 

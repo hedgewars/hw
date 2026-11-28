@@ -40,6 +40,7 @@ typedef string255 shortstring;
 
 typedef uint8_t Byte;
 typedef int8_t ShortInt;
+typedef int8_t Int8;
 typedef uint16_t Word;
 typedef int16_t SmallInt;
 typedef uint32_t LongWord;

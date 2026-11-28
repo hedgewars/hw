@@ -55,4 +55,6 @@ astring     fpcrtl_str2astr(const string255 s);
 string255   fpcrtl_astr2str(const astring s);
 #define     fpcrtl_TypeInfo                         sizeof // dummy
 
+void        fpcrtl_glShaderSource(GLuint shader, GLsizei count, GLchar **string, const GLint *length);
+
 #endif

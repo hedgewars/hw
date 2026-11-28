@@ -6,6 +6,7 @@ import Text.PrettyPrint.HughesPJ
 import Data.Maybe
 import Data.Char
 import Text.Parsec.Prim hiding (State)
+import Control.Monad
 import Control.Monad.State
 import System.IO
 import PascalPreprocessor
@@ -190,15 +191,30 @@ toCFiles outputPath ns pu@(fileName, _) = do
     toCFiles' pu
     where
     toCFiles' (fn, p@(Program {})) = writeFile (outputPath ++ fn ++ ".c") $ "#include \"fpcrtl.h\"\n" ++ (render2C initialState . pascal2C) p
-    toCFiles' (fn, (Unit unitId@(Identifier i _) interface implementation _ _)) = do
+    toCFiles' (fn, (Unit unitId@(Identifier i _) interface implementation initBlk finBlk)) = do
         let (a, s) = runState (id2C IOInsert (setBaseType BTUnit unitId) >> interface2C interface True) initialState{currentUnit = map toLower i ++ "_"}
             (a', _) = runState (id2C IOInsert (setBaseType BTUnit unitId) >> interface2C interface False) initialState{currentUnit = map toLower i ++ "_"}
             enumDecl = (renderEnum2Strs (enums s) False)
             enumImpl = (renderEnum2Strs (enums s) True)
         writeFile (outputPath ++ fn ++ ".h") $ "#pragma once\n\n#include \"pas2c.h\"\n\n" ++ (render (a $+$ text "")) ++ "\n" ++ enumDecl
-        writeFile (outputPath ++ fn ++ ".c") $ "#include \"fpcrtl.h\"\n\n#include \"" ++ fn ++ ".h\"\n" ++ render (a' $+$ text "") ++ (render2C s . implementation2C) implementation ++ "\n" ++ enumImpl
+        writeFile (outputPath ++ fn ++ ".c") $ "#include \"fpcrtl.h\"\n\n#include \"" ++ fn ++ ".h\"\n" ++ render (a' $+$ text "") ++ (render2C s $ unitImpl2C implementation initBlk finBlk) ++ "\n" ++ enumImpl
     toCFiles' _ = undefined -- just pleasing compiler to not warn us
     initialState = emptyState ns
+
+    unitImpl2C :: Implementation -> Maybe Phrase -> Maybe Phrase -> State RenderState Doc
+    unitImpl2C (Implementation uses tvars) initBlk finBlk = do
+        u <- uses2C uses
+        tv <- typesAndVars2C True False True True tvars
+        cu <- gets currentUnit
+        initDoc <- renderHook "constructor" (cu ++ "init") initBlk
+        finDoc <- renderHook "destructor" (cu ++ "fini") finBlk
+        r <- renderStringConsts
+        return (u $+$ r $+$ tv $+$ initDoc $+$ finDoc)
+        where
+            renderHook _ _ Nothing = return empty
+            renderHook attr name (Just p) = do
+                pDoc <- phrase2C p
+                return $ text ("static void __attribute__((" ++ attr ++ ")) " ++ name ++ "(void)") $+$ pDoc
 
     render2C :: RenderState -> State RenderState Doc -> String
     render2C st p =

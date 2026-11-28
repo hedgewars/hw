@@ -109,6 +109,7 @@ Important CMake options:
 
 - `CMAKE_INSTALL_PREFIX`: Installation directory
 - `NOSERVER`: Set to `ON` to *not* build the server
+- `NOFRONTEND`: Set to `ON` to *not* build the frontend
 - `NOVIDEOREC`: Set to `ON` to *not* build the video recorder
 - `BUILD_OFFICIAL_SERVER`: Set to `ON` to build the server with the `official-server` Cargo feature
 - `BUILD_OFFLINE`: Set to `ON` to pass `--offline` to `cargo`

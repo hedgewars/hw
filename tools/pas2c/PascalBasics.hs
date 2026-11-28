@@ -37,6 +37,7 @@ pascalLanguageDef
             , "procedure", "function", "with", "for", "to"
             , "downto", "div", "mod", "record", "set", "nil"
             , "cdecl", "external", "if", "then", "else"
+            , "initialization", "finalization"
             ] -- ++ builtin
     , caseSensitive  = False
     }

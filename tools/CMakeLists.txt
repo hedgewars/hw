@@ -6,7 +6,7 @@ if(NOT APPLE)
     add_custom_target(uninstall "${CMAKE_COMMAND}" -P "${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake")
 endif()
 
-if(APPLE AND NOT SKIPBUNDLE)
+if(APPLE AND NOT SKIPBUNDLE AND NOT NOFRONTEND)
     find_package(Qt5 REQUIRED QUIET COMPONENTS Core Widgets Gui Network)
     find_package(SDL2 REQUIRED CONFIG)
     find_package(SDL2_image 2 REQUIRED)

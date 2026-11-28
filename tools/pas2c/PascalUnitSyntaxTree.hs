@@ -2,7 +2,7 @@ module PascalUnitSyntaxTree where
 
 data PascalUnit =
     Program Identifier Implementation Phrase
-    | Unit Identifier Interface Implementation (Maybe Initialize) (Maybe Finalize)
+    | Unit Identifier Interface Implementation (Maybe Phrase) (Maybe Phrase)
     | System [TypeVarDeclaration]
     | Redo [TypeVarDeclaration]
     deriving (Show, Read, Eq)
