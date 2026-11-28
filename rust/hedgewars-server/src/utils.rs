@@ -26,7 +26,7 @@ pub const fn loc(s: &'static str) -> &'static str {
 
 pub fn is_name_illegal(name: &str) -> bool {
     name.len() > 40
-        || name.trim().is_empty()
+        || name.is_empty()
         || name.trim() != name
         || name
             .chars()

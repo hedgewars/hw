@@ -23,16 +23,16 @@ impl JoinsMonitor {
             .iter()
             .take_while(|&&t| now.duration_since(t) < Duration::from_secs(30))
             .count();
-        let last_2_min = timestamps
+        let last_60_sec = timestamps
             .iter()
-            .take_while(|&&t| now.duration_since(t) < Duration::from_secs(120))
+            .take_while(|&&t| now.duration_since(t) < Duration::from_secs(60))
             .count();
         let last_10_min = timestamps
             .iter()
             .take_while(|&&t| now.duration_since(t) < Duration::from_secs(600))
             .count();
 
-        let pass = last_30_sec < 2 && last_2_min < 3 && last_10_min < 5;
+        let pass = last_30_sec < 3 && last_60_sec < 4 && last_10_min < 6;
         if pass {
             timestamps.insert(0, now);
         }
