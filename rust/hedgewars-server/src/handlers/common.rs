@@ -260,25 +260,26 @@ pub fn get_room_join_error(error: JoinRoomError, response: &mut Response) {
 pub fn get_remove_teams_data(
     room_id: RoomId,
     was_in_game: bool,
+    skip_self: bool,
     removed_teams: Vec<String>,
     response: &mut Response,
 ) {
     for team_name in removed_teams {
-        response.add(
-            TeamRemove(team_name.clone())
-                .send_all()
-                .in_room(room_id)
-                .but_self(),
-        );
+        let mut msg = TeamRemove(team_name.clone()).send_all().in_room(room_id);
+        if skip_self {
+            msg = msg.but_self();
+        }
+        response.add(msg);
         if was_in_game {
             let remove_msg = to_engine_msg(once(b'F').chain(team_name.bytes()));
 
-            response.add(
-                ForwardEngineMessage(vec![remove_msg])
-                    .send_all()
-                    .in_room(room_id)
-                    .but_self(),
-            );
+            let mut em_msg = ForwardEngineMessage(vec![remove_msg])
+                .send_all()
+                .in_room(room_id);
+            if skip_self {
+                em_msg = em_msg.but_self();
+            }
+            response.add(em_msg);
         }
     }
 }
@@ -359,7 +360,7 @@ pub fn get_room_leave_result_for_client(
                 response.add(Notice("1".to_string()).send(leaving_client_id));
             }
 
-            get_remove_teams_data(room.id, was_in_game, removed_teams, response);
+            get_remove_teams_data(room.id, was_in_game, false, removed_teams, response);
 
             if let Some(end_result) = end_game_result {
                 get_end_game_result(server, room.id, end_result, response);

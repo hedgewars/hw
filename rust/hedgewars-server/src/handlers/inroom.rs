@@ -353,6 +353,7 @@ pub fn handle(
                     super::common::get_remove_teams_data(
                         room_id,
                         was_in_game,
+                        true,
                         removed_teams,
                         response,
                     );
@@ -1559,5 +1560,286 @@ mod tests {
                 bob_left_msg,
             ]
         );
+    }
+
+    #[test]
+    fn test_room_kick_notifies_kicker_of_removed_teams_pregame_and_midgame() {
+        use hedgewars_network_protocol::types::{HedgehogInfo, TeamInfo};
+
+        let make_team = |name: &str, color: u8| {
+            Box::new(TeamInfo {
+                owner: String::new(),
+                name: name.to_string(),
+                color,
+                grave: "Statue".to_string(),
+                fort: "Plane".to_string(),
+                voice_pack: "Default".to_string(),
+                flag: "hedgewars".to_string(),
+                difficulty: 0,
+                hedgehogs: std::array::from_fn(|i| HedgehogInfo {
+                    name: format!("h{}", i + 1),
+                    hat: "NoHat".to_string(),
+                }),
+                hedgehogs_number: 4,
+            })
+        };
+
+        // 1. Pre-game kick: room master must also receive TeamRemove for kicked player's team
+        let (mut server, mut anteroom, room_id) = setup_room_with_master();
+        add_joined_client(&mut server, 1, "bob", "10.0.0.2", room_id, false);
+        add_joined_client(&mut server, 2, "charlie", "10.0.0.3", room_id, false);
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            0,
+            HwProtocolMessage::AddTeam(make_team("TeamMaster", 0)),
+        );
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            1,
+            HwProtocolMessage::AddTeam(make_team("TeamBob", 1)),
+        );
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            2,
+            HwProtocolMessage::AddTeam(make_team("TeamCharlie", 2)),
+        );
+
+        let pregame_kick_msgs = dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            0,
+            HwProtocolMessage::Kick("bob".to_string()),
+        );
+        assert!(pregame_kick_msgs.iter().any(|(targets, m)| {
+            targets.contains(&0)
+                && targets.contains(&2)
+                && !targets.contains(&1)
+                && matches!(m, TeamRemove(name) if name == "TeamBob")
+        }));
+
+        // Owner removing their own team still skips self
+        let own_remove_msgs = dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            2,
+            HwProtocolMessage::RemoveTeam("TeamCharlie".to_string()),
+        );
+        assert!(own_remove_msgs.iter().any(|(targets, m)| {
+            targets == &vec![0] && matches!(m, TeamRemove(name) if name == "TeamCharlie")
+        }));
+
+        // 2. Mid-game kick: master must receive both TeamRemove and ForwardEngineMessage('F' + team)
+        let (mut server, mut anteroom, room_id) = setup_room_with_master();
+        add_joined_client(&mut server, 1, "bob", "10.0.0.2", room_id, false);
+        add_joined_client(&mut server, 2, "charlie", "10.0.0.3", room_id, false);
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            0,
+            HwProtocolMessage::AddTeam(make_team("TeamMaster", 0)),
+        );
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            1,
+            HwProtocolMessage::AddTeam(make_team("TeamBob", 1)),
+        );
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            2,
+            HwProtocolMessage::AddTeam(make_team("TeamCharlie", 2)),
+        );
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            1,
+            HwProtocolMessage::ToggleReady,
+        );
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            2,
+            HwProtocolMessage::ToggleReady,
+        );
+        dispatch_in_room(&mut server, &mut anteroom, 0, HwProtocolMessage::StartGame);
+
+        let midgame_kick_msgs = dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            0,
+            HwProtocolMessage::Kick("bob".to_string()),
+        );
+        let expected_f = to_engine_msg(once(b'F').chain("TeamBob".bytes()));
+        assert!(midgame_kick_msgs.iter().any(|(targets, m)| {
+            targets.contains(&0)
+                && targets.contains(&2)
+                && !targets.contains(&1)
+                && matches!(m, TeamRemove(name) if name == "TeamBob")
+        }));
+        assert!(midgame_kick_msgs.iter().any(|(targets, m)| {
+            targets.contains(&0)
+                && targets.contains(&2)
+                && !targets.contains(&1)
+                && matches!(m, ForwardEngineMessage(ems) if ems == &vec![expected_f.clone()])
+        }));
+    }
+
+    #[test]
+    fn test_vote_kick_notifies_deciding_voter_of_removed_teams() {
+        use hedgewars_network_protocol::types::{HedgehogInfo, TeamInfo};
+
+        let make_team = |name: &str, color: u8| {
+            Box::new(TeamInfo {
+                owner: String::new(),
+                name: name.to_string(),
+                color,
+                grave: "Statue".to_string(),
+                fort: "Plane".to_string(),
+                voice_pack: "Default".to_string(),
+                flag: "hedgewars".to_string(),
+                difficulty: 0,
+                hedgehogs: std::array::from_fn(|i| HedgehogInfo {
+                    name: format!("h{}", i + 1),
+                    hat: "NoHat".to_string(),
+                }),
+                hedgehogs_number: 4,
+            })
+        };
+
+        let mut server = HwServer::new(16, 16);
+        let mut anteroom = HwAnteroom::new(16);
+        let (admin_cl, admin_host) = make_client("admin", "10.0.0.1", true);
+        server.add_client(0, admin_cl);
+        server.client_mut(0).host = admin_host;
+        let (_, room) = server.create_room(0, "fixed".to_string(), None).unwrap();
+        let room_id = room.id;
+        dispatch_in_room(&mut server, &mut anteroom, 0, HwProtocolMessage::Fix);
+        dispatch_in_room(&mut server, &mut anteroom, 0, HwProtocolMessage::Part(None));
+
+        add_joined_client(&mut server, 1, "alice", "10.0.0.2", room_id, false);
+        add_joined_client(&mut server, 2, "bob", "10.0.0.3", room_id, false);
+        add_joined_client(&mut server, 3, "charlie", "10.0.0.4", room_id, false);
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            2,
+            HwProtocolMessage::AddTeam(make_team("TeamBob", 0)),
+        );
+
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            1,
+            HwProtocolMessage::CallVote(Some(VoteType::Kick("bob".to_string()))),
+        );
+        let vote_msgs =
+            dispatch_in_room(&mut server, &mut anteroom, 3, HwProtocolMessage::Vote(true));
+        assert!(vote_msgs.iter().any(|(targets, m)| {
+            targets.contains(&1)
+                && targets.contains(&3)
+                && !targets.contains(&2)
+                && matches!(m, TeamRemove(name) if name == "TeamBob")
+        }));
+    }
+
+    #[test]
+    fn test_midgame_rejoin_preserves_original_team_indices_and_resets_count_on_end_game() {
+        use hedgewars_network_protocol::types::{HedgehogInfo, TeamInfo};
+
+        let make_team = |name: &str, color: u8| {
+            Box::new(TeamInfo {
+                owner: String::new(),
+                name: name.to_string(),
+                color,
+                grave: "Statue".to_string(),
+                fort: "Plane".to_string(),
+                voice_pack: "Default".to_string(),
+                flag: "hedgewars".to_string(),
+                difficulty: 0,
+                hedgehogs: std::array::from_fn(|i| HedgehogInfo {
+                    name: format!("h{}", i + 1),
+                    hat: "NoHat".to_string(),
+                }),
+                hedgehogs_number: 4,
+            })
+        };
+
+        let (mut server, mut anteroom, room_id) = setup_room_with_master();
+        add_joined_client(&mut server, 1, "bob", "10.0.0.2", room_id, false);
+        add_joined_client(&mut server, 2, "charlie", "10.0.0.3", room_id, false);
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            0,
+            HwProtocolMessage::AddTeam(make_team("TeamMaster", 0)),
+        );
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            1,
+            HwProtocolMessage::AddTeam(make_team("TeamBob", 1)),
+        );
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            2,
+            HwProtocolMessage::AddTeam(make_team("TeamCharlie", 2)),
+        );
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            1,
+            HwProtocolMessage::ToggleReady,
+        );
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            2,
+            HwProtocolMessage::ToggleReady,
+        );
+        dispatch_in_room(&mut server, &mut anteroom, 0, HwProtocolMessage::StartGame);
+
+        // Bob is kicked mid-game (TeamBob at index 1 leaves)
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            0,
+            HwProtocolMessage::Kick("bob".to_string()),
+        );
+
+        // Charlie leaves and rejoins mid-game (TeamCharlie was at index 2 in original_teams)
+        dispatch_in_room(&mut server, &mut anteroom, 2, HwProtocolMessage::Part(None));
+        let _ = server.join_room(2, room_id, None).unwrap();
+        assert_eq!(server.client(2).team_indices, vec![2]);
+        assert_eq!(server.client(2).teams_in_game, 1);
+
+        // Game ends -> Charlie's rejoined team is removed and teams_in_game / clan reset cleanly
+        dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            0,
+            HwProtocolMessage::RoundFinished,
+        );
+        let end_msgs = dispatch_in_room(
+            &mut server,
+            &mut anteroom,
+            2,
+            HwProtocolMessage::RoundFinished,
+        );
+        assert_eq!(server.client(2).teams_in_game, 0);
+        assert_eq!(server.client(2).clan, None);
+        assert!(end_msgs.iter().any(|(targets, m)| {
+            targets == &vec![2] && matches!(m, TeamRemove(name) if name == "TeamBob")
+        }));
+        assert!(end_msgs.iter().any(|(targets, m)| {
+            targets.contains(&0)
+                && targets.contains(&2)
+                && matches!(m, TeamRemove(name) if name == "TeamCharlie")
+        }));
+        server.assert_invariants();
     }
 }

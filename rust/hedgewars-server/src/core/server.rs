@@ -475,6 +475,12 @@ impl HwServer {
                             id
                         );
                     }
+                    let actual_teams = room.client_teams(id).count();
+                    debug_assert_eq!(
+                        client.teams_in_game as usize, actual_teams,
+                        "Client {} teams_in_game ({}) != actual teams in room {} ({})",
+                        id, client.teams_in_game, room_id, actual_teams
+                    );
                 } else {
                     debug_assert!(
                         !client.is_master(),
@@ -1013,7 +1019,7 @@ impl<'a> HwRoomControl<'a> {
         let is_empty = room.players_number == 0;
         let is_fixed = room.is_fixed();
         let was_master = room.master_id == Some(client.id);
-        let was_in_game = client.is_in_game();
+        let was_in_game = room.game_info.is_some() && client.is_in_game();
         let was_ready = client.is_ready();
         let is_kicked_from_server = client.is_kicked_from_server;
         let mut removed_teams = vec![];
@@ -1589,9 +1595,11 @@ impl<'a> HwRoomControl<'a> {
             let room_id = room.id;
             let room_proto = room.protocol_number;
             let mut left_teams = Vec::new();
+            let mut removed_rejoined_owners = Vec::new();
             for team_name in &info.rejoined_teams {
-                if room.find_team(|t| t.name == *team_name).is_some() {
+                if let Some((owner_id, _)) = room.find_team_owner(team_name) {
                     room.remove_team(team_name);
+                    removed_rejoined_owners.push(owner_id);
                     left_teams.push(team_name.clone());
                 }
             }
@@ -1620,6 +1628,13 @@ impl<'a> HwRoomControl<'a> {
                     Ok(()) => info!("Created replay file \"{}\"", filename),
                     Err(e) => warn!("Unable to save replay file \"{}\": {}", filename, e),
                 }
+            }
+
+            for owner_id in removed_rejoined_owners {
+                let clan = self.server.rooms[room_id].find_team_color(owner_id);
+                let owner = &mut self.server.clients[owner_id];
+                owner.teams_in_game = owner.teams_in_game.saturating_sub(1);
+                owner.clan = clan;
             }
 
             let mut joined_mid_game_ids = Vec::new();
@@ -1753,7 +1768,8 @@ fn move_to_room(client: &mut HwClient, room: &mut HwRoom) {
     if can_rejoin {
         if let Some(ref mut info) = room.game_info {
             let mut restored_teams = Vec::new();
-            for (owner_nick, owner_token, team) in &info.original_teams {
+            let mut restored_indices = Vec::new();
+            for (index, (owner_nick, owner_token, team)) in info.original_teams.iter().enumerate() {
                 let nick_matches = *owner_nick == client.nick;
                 let owner_matches = if client.protocol_number >= 60 {
                     let token_matches = client.token.is_some() && *owner_token == client.token;
@@ -1766,6 +1782,7 @@ fn move_to_room(client: &mut HwClient, room: &mut HwRoom) {
                     true
                 };
                 if nick_matches && owner_matches {
+                    restored_indices.push(index as u8);
                     restored_teams.push(super::room::OwnedTeam {
                         owner_id: client.id,
                         owner_nick: owner_nick.clone(),
@@ -1778,6 +1795,7 @@ fn move_to_room(client: &mut HwClient, room: &mut HwRoom) {
 
             client.teams_in_game = restored_teams.len() as u8;
             client.clan = restored_teams.first().map(|t| t.info.color);
+            client.team_indices = restored_indices;
 
             if !restored_teams.is_empty() {
                 for owned in restored_teams {
@@ -1792,9 +1810,6 @@ fn move_to_room(client: &mut HwClient, room: &mut HwRoom) {
                     }
                 }
             }
-        }
-        if room.game_info.is_some() {
-            client.team_indices = room.client_team_indices(client.id);
         }
     }
 }
