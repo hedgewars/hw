@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="130" height="390" viewBox="0 0 130 390">
+  <defs>
+    <clipPath id="cellClip">
+      <rect x="0" y="0" width="65" height="65"/>
+    </clipPath>
+    <!-- Walkie-talkie body gradients (Hedgewars tactical olive-green + cel-shaded bevel) -->
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8ec24a"/>
+      <stop offset="48%" stop-color="#659432"/>
+      <stop offset="100%" stop-color="#3e621c"/>
+    </linearGradient>
+    <linearGradient id="trimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#535d6b"/>
+      <stop offset="100%" stop-color="#2a3038"/>
+    </linearGradient>
+    <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#eef5fb"/>
+      <stop offset="45%" stop-color="#a8bacb"/>
+      <stop offset="100%" stop-color="#5e6f80"/>
+    </linearGradient>
+    <linearGradient id="lcdGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#193b47"/>
+      <stop offset="100%" stop-color="#266477"/>
+    </linearGradient>
+    <linearGradient id="pttGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe55c"/>
+      <stop offset="100%" stop-color="#e59500"/>
+    </linearGradient>
+    <radialGradient id="tipBase" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="35%" stop-color="#ff6b4a"/>
+      <stop offset="100%" stop-color="#b82414"/>
+    </radialGradient>
+    <radialGradient id="tipGlowCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#4de8ff" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#00b4ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tipGlowGold" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#ffe047" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#ff9900" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Shared walkie-talkie base (positioned so tip + waves center cleanly inside 65x65) -->
+    <g id="walkie-base">
+      <!-- Antenna rod & base collar -->
+      <path d="M 28.4 30.0 L 29.2 19.0 L 31.8 19.0 L 32.8 30.0 Z"
+            fill="url(#metalGrad)" stroke="#1a1715" stroke-width="2.1" stroke-linejoin="round"/>
+      <rect x="27.2" y="26.4" width="6.8" height="4.4" rx="1.5"
+            fill="url(#trimGrad)" stroke="#1a1715" stroke-width="2.0"/>
+      <!-- Top rotary volume knob -->
+      <rect x="16.2" y="26.1" width="6.8" height="4.8" rx="1.6"
+            fill="url(#trimGrad)" stroke="#1a1715" stroke-width="2.0"/>
+      <line x1="19.6" y1="27.0" x2="19.6" y2="29.5" stroke="#c8d4e0" stroke-width="1.2" stroke-linecap="round"/>
+      <!-- Main rugged cartoon chassis -->
+      <rect x="13.0" y="29.5" width="23.0" height="31.5" rx="5.0"
+            fill="url(#bodyGrad)" stroke="#1a1715" stroke-width="2.3"/>
+      <!-- Cel-shaded top-left glossy highlight & right/bottom shadow -->
+      <path d="M 15.4 34.4 Q 15.4 31.6 18.2 31.6 L 23.2 31.6"
+            fill="none" stroke="#c5ef7d" stroke-width="1.9" stroke-linecap="round" opacity="0.85"/>
+      <path d="M 33.8 33.2 L 33.8 55.8 Q 33.8 58.6 31.0 58.6 L 18.0 58.6"
+            fill="none" stroke="#2d4713" stroke-width="2.1" stroke-linecap="round" opacity="0.7"/>
+      <!-- Dark rubberized lower grip bumper -->
+      <path d="M 13.5 55.0 L 13.5 56.4 Q 13.5 60.5 17.6 60.5 L 31.4 60.5 Q 35.5 60.5 35.5 56.4 L 35.5 55.0 Z"
+            fill="url(#trimGrad)" opacity="0.88"/>
+      <rect x="13.0" y="29.5" width="23.0" height="31.5" rx="5.0"
+            fill="none" stroke="#1a1715" stroke-width="2.3"/>
+      <!-- Recessed LCD screen bezel & glass -->
+      <rect x="16.3" y="33.2" width="16.4" height="9.4" rx="2.1"
+            fill="url(#lcdGrad)" stroke="#1a1715" stroke-width="1.8"/>
+      <path d="M 17.8 34.7 L 24.4 34.7" stroke="#7ceeff" stroke-width="1.0" stroke-linecap="round" opacity="0.45"/>
+      <!-- Speaker grille slits -->
+      <rect x="16.8" y="47.8" width="15.4" height="2.0" rx="1.0" fill="#1a1715"/>
+      <rect x="16.8" y="51.2" width="15.4" height="2.0" rx="1.0" fill="#1a1715"/>
+      <rect x="16.8" y="54.6" width="15.4" height="2.0" rx="1.0" fill="#1a1715"/>
+      <line x1="17.5" y1="50.3" x2="31.5" y2="50.3" stroke="#9fd359" stroke-width="0.7" opacity="0.65"/>
+      <line x1="17.5" y1="53.7" x2="31.5" y2="53.7" stroke="#9fd359" stroke-width="0.7" opacity="0.65"/>
+      <!-- Antenna ball tip -->
+      <circle cx="30.5" cy="17.8" r="3.4" fill="url(#tipBase)" stroke="#1a1715" stroke-width="1.9"/>
+      <circle cx="29.4" cy="16.6" r="1.0" fill="#ffffff" opacity="0.88"/>
+    </g>
+  </defs>
+  <!-- Frame 0 (col 0, row 0) -->
+  <g id="frame-0" transform="translate(0, 0)" clip-path="url(#cellClip)">
+    <g opacity="1.00">
+      <path d="M 34.76 11.02 A 11.00 11.00 0 0 1 34.54 23.64" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 34.76 11.02 A 11.00 11.00 0 0 1 34.54 23.64" fill="none" stroke="#29d9ff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 34.69 11.74 A 10.55 10.55 0 0 1 34.49 22.92" fill="none" stroke="#bffaff" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g transform="rotate(-10.0 24.50 45.25)">
+      <circle cx="30.5" cy="17.8" r="8.00" fill="url(#tipGlowCyan)" opacity="0.90"/>
+      <rect x="10.6" y="35.0" width="3.0" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <circle cx="30.5" cy="17.8" r="2.2" fill="#b8f8ff" opacity="0.72"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#5cf2ff" opacity="0.22"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#5cf2ff" opacity="0.22"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#4dff9e" stroke="#1a1715" stroke-width="1.2"/>
+      <circle cx="18.3" cy="44.7" r="0.55" fill="#ffffff" opacity="0.9"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+  <!-- Frame 1 (col 0, row 1) -->
+  <g id="frame-1" transform="translate(0, 65)" clip-path="url(#cellClip)">
+    <g opacity="0.75">
+      <path d="M 34.47 11.01 A 11.00 11.00 0 0 1 34.25 23.63" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 34.47 11.01 A 11.00 11.00 0 0 1 34.25 23.63" fill="none" stroke="#29d9ff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 34.39 11.73 A 10.55 10.55 0 0 1 34.20 22.91" fill="none" stroke="#bffaff" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g opacity="1.00">
+      <path d="M 41.46 7.10 A 19.00 19.00 0 0 1 40.72 28.33" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 41.46 7.10 A 19.00 19.00 0 0 1 40.72 28.33" fill="none" stroke="#29d9ff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 41.57 8.17 A 18.55 18.55 0 0 1 40.91 27.27" fill="none" stroke="#bffaff" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g transform="rotate(-10.6 24.50 45.25)">
+      <circle cx="30.5" cy="17.8" r="7.47" fill="url(#tipGlowCyan)" opacity="0.77"/>
+      <rect x="10.6" y="35.0" width="3.0" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <circle cx="30.5" cy="17.8" r="2.2" fill="#b8f8ff" opacity="0.61"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#5cf2ff" opacity="0.22"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#4dff9e" stroke="#1a1715" stroke-width="1.2"/>
+      <circle cx="18.3" cy="44.7" r="0.55" fill="#ffffff" opacity="0.9"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+  <!-- Frame 2 (col 0, row 2) -->
+  <g id="frame-2" transform="translate(0, 130)" clip-path="url(#cellClip)">
+    <g opacity="0.35">
+      <path d="M 34.86 11.03 A 11.00 11.00 0 0 1 34.64 23.64" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 34.86 11.03 A 11.00 11.00 0 0 1 34.64 23.64" fill="none" stroke="#29d9ff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 34.78 11.75 A 10.55 10.55 0 0 1 34.59 22.93" fill="none" stroke="#bffaff" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g opacity="0.78">
+      <path d="M 41.85 7.11 A 19.00 19.00 0 0 1 41.11 28.35" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 41.85 7.11 A 19.00 19.00 0 0 1 41.11 28.35" fill="none" stroke="#29d9ff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 41.96 8.19 A 18.55 18.55 0 0 1 41.30 27.28" fill="none" stroke="#bffaff" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g opacity="1.00">
+      <path d="M 49.35 4.09 A 27.00 27.00 0 0 1 47.58 33.05" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 49.35 4.09 A 27.00 27.00 0 0 1 47.58 33.05" fill="none" stroke="#29d9ff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 49.60 5.54 A 26.55 26.55 0 0 1 48.01 31.64" fill="none" stroke="#bffaff" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g transform="rotate(-9.8 24.50 45.25)">
+      <circle cx="30.5" cy="17.8" r="6.60" fill="url(#tipGlowCyan)" opacity="0.54"/>
+      <rect x="10.6" y="35.0" width="3.0" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <circle cx="30.5" cy="17.8" r="2.2" fill="#b8f8ff" opacity="0.43"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#4dff9e" stroke="#1a1715" stroke-width="1.2"/>
+      <circle cx="18.3" cy="44.7" r="0.55" fill="#ffffff" opacity="0.9"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+  <!-- Frame 3 (col 0, row 3) -->
+  <g id="frame-3" transform="translate(0, 195)" clip-path="url(#cellClip)">
+    <g opacity="0.35">
+      <path d="M 42.15 7.13 A 19.00 19.00 0 0 1 41.41 28.36" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 42.15 7.13 A 19.00 19.00 0 0 1 41.41 28.36" fill="none" stroke="#29d9ff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 42.26 8.20 A 18.55 18.55 0 0 1 41.59 27.30" fill="none" stroke="#bffaff" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g opacity="0.85">
+      <path d="M 49.65 4.10 A 27.00 27.00 0 0 1 47.88 33.06" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 49.65 4.10 A 27.00 27.00 0 0 1 47.88 33.06" fill="none" stroke="#29d9ff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 49.90 5.56 A 26.55 26.55 0 0 1 48.30 31.65" fill="none" stroke="#bffaff" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g transform="rotate(-9.2 24.50 45.25)">
+      <circle cx="30.5" cy="17.8" r="5.55" fill="url(#tipGlowCyan)" opacity="0.27"/>
+      <rect x="9.4" y="35.0" width="4.2" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <circle cx="30.5" cy="17.8" r="2.2" fill="#b8f8ff" opacity="0.22"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#4dff9e" stroke="#1a1715" stroke-width="1.2"/>
+      <circle cx="18.3" cy="44.7" r="0.55" fill="#ffffff" opacity="0.9"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+  <!-- Frame 4 (col 0, row 4) -->
+  <g id="frame-4" transform="translate(0, 260)" clip-path="url(#cellClip)">
+    <g opacity="0.42">
+      <path d="M 49.75 4.11 A 27.00 27.00 0 0 1 47.98 33.07" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 49.75 4.11 A 27.00 27.00 0 0 1 47.98 33.07" fill="none" stroke="#29d9ff" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 49.99 5.56 A 26.55 26.55 0 0 1 48.40 31.66" fill="none" stroke="#bffaff" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g transform="rotate(-9.0 24.50 45.25)">
+      <circle cx="30.5" cy="17.8" r="4.92" fill="url(#tipGlowCyan)" opacity="0.11"/>
+      <rect x="9.4" y="35.0" width="4.2" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <circle cx="30.5" cy="17.8" r="2.2" fill="#b8f8ff" opacity="0.09"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#5cf2ff" opacity="0.22"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#3c4b3f" stroke="#1a1715" stroke-width="1.2"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+  <!-- Frame 5 (col 0, row 5) -->
+  <g id="frame-5" transform="translate(0, 325)" clip-path="url(#cellClip)">
+    <g transform="rotate(-9.0 24.50 45.25)">
+      <rect x="9.4" y="35.0" width="4.2" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#5cf2ff" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#5cf2ff" opacity="0.22"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#5cf2ff" opacity="0.22"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#3c4b3f" stroke="#1a1715" stroke-width="1.2"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+  <!-- Frame 6 (col 1, row 0) -->
+  <g id="frame-6" transform="translate(65, 0)" clip-path="url(#cellClip)">
+    <g opacity="1.00">
+      <path d="M 49.94 4.12 A 27.00 27.00 0 0 1 48.17 33.08" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 49.94 4.12 A 27.00 27.00 0 0 1 48.17 33.08" fill="none" stroke="#ffbe1a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 50.19 5.57 A 26.55 26.55 0 0 1 48.59 31.67" fill="none" stroke="#fff499" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g transform="rotate(-8.6 24.50 45.25)">
+      <circle cx="30.5" cy="17.8" r="5.03" fill="url(#tipGlowGold)" opacity="0.14"/>
+      <rect x="9.4" y="35.0" width="4.2" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <circle cx="30.5" cy="17.8" r="2.2" fill="#fff29a" opacity="0.11"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#ffe047" opacity="0.22"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#ffe047" opacity="0.22"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#ffe047" stroke="#1a1715" stroke-width="1.2"/>
+      <circle cx="18.3" cy="44.7" r="0.55" fill="#ffffff" opacity="0.9"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+  <!-- Frame 7 (col 1, row 1) -->
+  <g id="frame-7" transform="translate(65, 65)" clip-path="url(#cellClip)">
+    <g opacity="1.00">
+      <path d="M 42.69 7.16 A 19.00 19.00 0 0 1 41.94 28.40" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 42.69 7.16 A 19.00 19.00 0 0 1 41.94 28.40" fill="none" stroke="#ffbe1a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 42.80 8.24 A 18.55 18.55 0 0 1 42.13 27.33" fill="none" stroke="#fff499" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g opacity="0.72">
+      <path d="M 50.19 4.14 A 27.00 27.00 0 0 1 48.42 33.10" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 50.19 4.14 A 27.00 27.00 0 0 1 48.42 33.10" fill="none" stroke="#ffbe1a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 50.44 5.59 A 26.55 26.55 0 0 1 48.84 31.69" fill="none" stroke="#fff499" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g transform="rotate(-8.1 24.50 45.25)">
+      <circle cx="30.5" cy="17.8" r="5.90" fill="url(#tipGlowGold)" opacity="0.36"/>
+      <rect x="9.4" y="35.0" width="4.2" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <circle cx="30.5" cy="17.8" r="2.2" fill="#fff29a" opacity="0.29"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#ffe047" opacity="0.22"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#ffe047" stroke="#1a1715" stroke-width="1.2"/>
+      <circle cx="18.3" cy="44.7" r="0.55" fill="#ffffff" opacity="0.9"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+  <!-- Frame 8 (col 1, row 2) -->
+  <g id="frame-8" transform="translate(65, 130)" clip-path="url(#cellClip)">
+    <g opacity="1.00">
+      <path d="M 35.89 11.09 A 11.00 11.00 0 0 1 35.67 23.71" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 35.89 11.09 A 11.00 11.00 0 0 1 35.67 23.71" fill="none" stroke="#ffbe1a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 35.81 11.81 A 10.55 10.55 0 0 1 35.62 22.99" fill="none" stroke="#fff499" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g opacity="0.75">
+      <path d="M 42.88 7.18 A 19.00 19.00 0 0 1 42.14 28.41" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 42.88 7.18 A 19.00 19.00 0 0 1 42.14 28.41" fill="none" stroke="#ffbe1a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 42.99 8.25 A 18.55 18.55 0 0 1 42.33 27.35" fill="none" stroke="#fff499" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g opacity="0.30">
+      <path d="M 50.38 4.15 A 27.00 27.00 0 0 1 48.61 33.11" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 50.38 4.15 A 27.00 27.00 0 0 1 48.61 33.11" fill="none" stroke="#ffbe1a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 50.63 5.60 A 26.55 26.55 0 0 1 49.03 31.70" fill="none" stroke="#fff499" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g transform="rotate(-7.7 24.50 45.25)">
+      <circle cx="30.5" cy="17.8" r="7.47" fill="url(#tipGlowGold)" opacity="0.77"/>
+      <rect x="9.4" y="35.0" width="4.2" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <circle cx="30.5" cy="17.8" r="2.2" fill="#fff29a" opacity="0.61"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#ffe047" stroke="#1a1715" stroke-width="1.2"/>
+      <circle cx="18.3" cy="44.7" r="0.55" fill="#ffffff" opacity="0.9"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+  <!-- Frame 9 (col 1, row 3) -->
+  <g id="frame-9" transform="translate(65, 195)" clip-path="url(#cellClip)">
+    <g opacity="0.85">
+      <path d="M 35.59 11.07 A 11.00 11.00 0 0 1 35.37 23.69" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 35.59 11.07 A 11.00 11.00 0 0 1 35.37 23.69" fill="none" stroke="#ffbe1a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 35.52 11.79 A 10.55 10.55 0 0 1 35.32 22.97" fill="none" stroke="#fff499" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g opacity="0.30">
+      <path d="M 42.59 7.15 A 19.00 19.00 0 0 1 41.85 28.39" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 42.59 7.15 A 19.00 19.00 0 0 1 41.85 28.39" fill="none" stroke="#ffbe1a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 42.70 8.23 A 18.55 18.55 0 0 1 42.03 27.32" fill="none" stroke="#fff499" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g transform="rotate(-8.3 24.50 45.25)">
+      <circle cx="30.5" cy="17.8" r="8.00" fill="url(#tipGlowGold)" opacity="0.90"/>
+      <rect x="9.4" y="35.0" width="4.2" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <circle cx="30.5" cy="17.8" r="2.2" fill="#fff29a" opacity="0.72"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#ffe047" stroke="#1a1715" stroke-width="1.2"/>
+      <circle cx="18.3" cy="44.7" r="0.55" fill="#ffffff" opacity="0.9"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+  <!-- Frame 10 (col 1, row 4) -->
+  <g id="frame-10" transform="translate(65, 260)" clip-path="url(#cellClip)">
+    <g opacity="0.40">
+      <path d="M 35.35 11.05 A 11.00 11.00 0 0 1 35.13 23.67" fill="none" stroke="#1a1715" stroke-width="5.6" stroke-linecap="round"/>
+      <path d="M 35.35 11.05 A 11.00 11.00 0 0 1 35.13 23.67" fill="none" stroke="#ffbe1a" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M 35.27 11.77 A 10.55 10.55 0 0 1 35.08 22.95" fill="none" stroke="#fff499" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+    </g>
+    <g transform="rotate(-8.8 24.50 45.25)">
+      <circle cx="30.5" cy="17.8" r="6.25" fill="url(#tipGlowGold)" opacity="0.45"/>
+      <rect x="9.4" y="35.0" width="4.2" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <circle cx="30.5" cy="17.8" r="2.2" fill="#fff29a" opacity="0.36"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#ffe047" opacity="0.22"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#3c4b3f" stroke="#1a1715" stroke-width="1.2"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+  <!-- Frame 11 (col 1, row 5) -->
+  <g id="frame-11" transform="translate(65, 325)" clip-path="url(#cellClip)">
+    <g transform="rotate(-9.0 24.50 45.25)">
+      <circle cx="30.5" cy="17.8" r="4.92" fill="url(#tipGlowGold)" opacity="0.11"/>
+      <rect x="9.4" y="35.0" width="4.2" height="9.6" rx="1.5" fill="url(#pttGrad)" stroke="#1a1715" stroke-width="1.9"/>
+      <use href="#walkie-base" xlink:href="#walkie-base"/>
+      <circle cx="30.5" cy="17.8" r="2.2" fill="#fff29a" opacity="0.09"/>
+      <rect x="18.8" y="38.6" width="2.4" height="2.4" rx="0.65" fill="#ffe047" opacity="1.00"/>
+      <rect x="22.5" y="37.1" width="2.4" height="3.9" rx="0.65" fill="#ffe047" opacity="0.22"/>
+      <rect x="26.2" y="35.5" width="2.4" height="5.5" rx="0.65" fill="#ffe047" opacity="0.22"/>
+      <circle cx="18.8" cy="45.2" r="1.8" fill="#3c4b3f" stroke="#1a1715" stroke-width="1.2"/>
+      <rect x="22.8" y="44.4" width="9.0" height="1.6" rx="0.8" fill="#2d4713" opacity="0.85"/>
+    </g>
+  </g>
+</svg>
