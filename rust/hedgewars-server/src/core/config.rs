@@ -1,8 +1,9 @@
-use super::{anteroom::HwAnteroom, bans::BanCollection, server::HwServer};
+use super::{anteroom::HwAnteroom, bans::BanCollection, room::FixedRoomData, server::HwServer};
 use log::*;
-use std::{collections::BTreeMap, fs};
+use std::{collections::BTreeMap, fs, path::Path};
 
 pub const CONFIG_FILE_NAME: &str = "hedgewars-server.ini";
+pub const FIXED_ROOMS_FILE_NAME: &str = "fixed_rooms.yaml";
 
 #[derive(Debug, Clone)]
 pub struct ServerConfig {
@@ -169,6 +170,69 @@ pub fn format_ini(entries: &BTreeMap<String, String>) -> String {
     out
 }
 
+pub fn load_fixed_rooms_from_file(path: &Path, server: &mut HwServer) -> usize {
+    let content = match fs::read_to_string(path) {
+        Ok(c) => c,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return 0,
+        Err(e) => {
+            warn!("Failed to read fixed rooms from {}: {}", path.display(), e);
+            return 0;
+        }
+    };
+
+    if content.trim().is_empty() {
+        return 0;
+    }
+
+    match serde_yaml::from_str::<Vec<FixedRoomData>>(&content) {
+        Ok(rooms) => {
+            let loaded = server.load_fixed_rooms(rooms);
+            if loaded > 0 {
+                info!("Loaded {} fixed room(s) from {}", loaded, path.display());
+            }
+            loaded
+        }
+        Err(e) => {
+            warn!("Failed to parse fixed rooms from {}: {}", path.display(), e);
+            0
+        }
+    }
+}
+
+pub fn save_fixed_rooms_to_file(path: &Path, server: &HwServer) {
+    let rooms = server.export_fixed_rooms();
+    if rooms.is_empty() && !path.exists() {
+        return;
+    }
+
+    let content = match serde_yaml::to_string(&rooms) {
+        Ok(c) => c,
+        Err(e) => {
+            warn!("Failed to serialize fixed rooms: {}", e);
+            return;
+        }
+    };
+
+    let tmp_path = path.with_file_name(format!(
+        "{}.tmp",
+        path.file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or(FIXED_ROOMS_FILE_NAME)
+    ));
+
+    if let Err(e) = fs::write(&tmp_path, &content).and_then(|()| fs::rename(&tmp_path, path)) {
+        let _ = fs::remove_file(&tmp_path);
+        if let Err(e2) = fs::write(path, &content) {
+            warn!(
+                "Failed to write fixed rooms to {}: {} (fallback error: {})",
+                path.display(),
+                e,
+                e2
+            );
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -217,6 +281,88 @@ sv_messageOld = <font color=yellow><h3 align=center>Hedgewars 1.0.0 is out! Plea
         let mut anteroom2 = HwAnteroom::new(8);
         let _ = ServerConfig::load_from_file(cfg_str, &mut server2, &mut anteroom2).unwrap();
         assert!(!server2.record_unregistered_replays());
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_fixed_rooms_load_clamps_and_skips_invalid_entries() {
+        let dir = std::env::temp_dir().join(format!("hw_fixed_cfg_test_{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("fixed_rooms.yaml");
+
+        let yaml = r#"
+- name: ValidRoom
+  protocol_number: 60
+  registered_only: true
+  default_hedgehog_number: 99
+  max_teams: 1
+  config:
+    feature_size: 12
+    map_type: "+rnd+"
+    map_generator: 0
+    maze_size: 0
+    seed: "s"
+    template: 0
+    ammo:
+      name: "Default"
+      settings: null
+    scheme:
+      name: "Default"
+      settings: []
+    script: "Normal"
+    theme: "Nature"
+    drawn_map: null
+- name: ZeroProto
+  protocol_number: 0
+  config:
+    feature_size: 12
+    map_type: "+rnd+"
+    map_generator: 0
+    maze_size: 0
+    seed: "s"
+    template: 0
+    ammo:
+      name: "Default"
+      settings: null
+    scheme:
+      name: "Default"
+      settings: []
+    script: "Normal"
+    theme: "Nature"
+    drawn_map: null
+- name: ValidRoom
+  protocol_number: 60
+  config:
+    feature_size: 12
+    map_type: "+rnd+"
+    map_generator: 0
+    maze_size: 0
+    seed: "s"
+    template: 0
+    ammo:
+      name: "Default"
+      settings: null
+    scheme:
+      name: "Default"
+      settings: []
+    script: "Normal"
+    theme: "Nature"
+    drawn_map: null
+"#;
+        fs::write(&path, yaml).unwrap();
+
+        let mut server = HwServer::new(8, 8);
+        let loaded = load_fixed_rooms_from_file(&path, &mut server);
+        assert_eq!(loaded, 1);
+        server.assert_invariants();
+
+        let room = server.find_room("ValidRoom").unwrap();
+        assert!(room.is_fixed());
+        assert!(room.is_registration_required());
+        assert_eq!(room.default_hedgehog_number, 8);
+        assert_eq!(room.max_teams, 2);
+        assert!(server.find_room("ZeroProto").is_none());
 
         let _ = fs::remove_dir_all(&dir);
     }

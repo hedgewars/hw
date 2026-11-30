@@ -1,4 +1,4 @@
-use std::iter::Iterator;
+use std::{iter::Iterator, path::PathBuf};
 
 use self::{
     actions::{Destination, DestinationGroup, PendingMessage},
@@ -9,7 +9,10 @@ use crate::handlers::actions::ToPendingMessage;
 use crate::{
     core::{
         anteroom::HwAnteroom,
-        config::ServerConfig,
+        config::{
+            load_fixed_rooms_from_file, save_fixed_rooms_to_file, ServerConfig,
+            FIXED_ROOMS_FILE_NAME,
+        },
         server::{HwRoomOrServer, HwServer},
         types::{ClientId, Replay, RoomId},
     },
@@ -37,17 +40,32 @@ pub struct ServerState {
     pub server: HwServer,
     pub anteroom: HwAnteroom,
     pub config: Option<ServerConfig>,
+    pub fixed_rooms_path: PathBuf,
 }
 
 impl ServerState {
     pub fn new(clients_limit: usize, rooms_limit: usize) -> Self {
+        Self::new_with_fixed_rooms_path(
+            clients_limit,
+            rooms_limit,
+            PathBuf::from(FIXED_ROOMS_FILE_NAME),
+        )
+    }
+
+    pub fn new_with_fixed_rooms_path(
+        clients_limit: usize,
+        rooms_limit: usize,
+        fixed_rooms_path: PathBuf,
+    ) -> Self {
         let mut server = HwServer::new(clients_limit, rooms_limit);
         let mut anteroom = HwAnteroom::new(clients_limit);
         let config = ServerConfig::load(&mut server, &mut anteroom);
+        load_fixed_rooms_from_file(&fixed_rooms_path, &mut server);
         Self {
             server,
             anteroom,
             config,
+            fixed_rooms_path,
         }
     }
 
@@ -58,6 +76,9 @@ impl ServerState {
             if let Some(ref mut cfg) = self.config {
                 cfg.save(&self.server, &self.anteroom);
             }
+        }
+        if self.server.take_fixed_rooms_dirty() {
+            save_fixed_rooms_to_file(&self.fixed_rooms_path, &self.server);
         }
     }
 
@@ -804,6 +825,7 @@ pub fn handle_io_result(
         }
     }
     state.assert_invariants();
+    state.flush_config();
 }
 
 #[cfg(test)]
@@ -1162,5 +1184,363 @@ mod test {
             m,
             ForwardEngineMessage(ems) if ems.contains(&expected_g)
         )));
+    }
+
+    #[test]
+    fn fixed_rooms_persist_across_restarts_with_all_parameters() {
+        use hedgewars_network_protocol::types::{GameCfg, VoteType};
+
+        let dir = std::env::temp_dir().join(format!(
+            "hw_fixed_rooms_test_{}_{}",
+            std::process::id(),
+            thread_rng().next_u64()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let fixed_path = dir.join("fixed_rooms.yaml");
+
+        // --- First server lifecycle ---
+        let mut state = ServerState::new_with_fixed_rooms_path(16, 16, fixed_path.clone());
+        let _ = test_login(&mut state, 1, "Admin", None, 60);
+        state.server.client_mut(1).set_is_admin(true);
+
+        // 1. Fixed room with registered_only = true, custom config, greeting, max_teams, saves,
+        //    password, and UI-configured hedgehog count (via HH_NUM before /fix).
+        let mut resp = Response::new(1);
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::CreateRoom("Racer".to_string(), Some("pw".to_string())),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Cfg(GameCfg::Theme("Snow".to_string())),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Cfg(GameCfg::Script("Racer".to_string())),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Cfg(GameCfg::MapType("+drawn+".to_string())),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Cfg(GameCfg::MapGenerator(5)),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Cfg(GameCfg::FeatureSize(18)),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Cfg(GameCfg::MazeSize(3)),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Cfg(GameCfg::Template(2)),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Cfg(GameCfg::Seed("racer-seed".to_string())),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Cfg(GameCfg::Ammo(
+                "RacerAmmo".to_string(),
+                Some("939192942219912103223511100120".to_string()),
+            )),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Cfg(GameCfg::Scheme(
+                "RacerScheme".to_string(),
+                vec!["true".to_string(), "15".to_string()],
+            )),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Cfg(GameCfg::DrawnMap("AAAA".to_string())),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Greeting(Some("Welcome to Racer!".to_string())),
+        );
+        handle(&mut state, 1, &mut resp, HwProtocolMessage::MaxTeams(5));
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::ToggleRegisteredOnly,
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::ToggleRestrictJoin,
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::Save("map1".to_string(), "loc1".to_string()),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::AddTeam(make_team("SetupTeam", 0)),
+        );
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::SetHedgehogsNumber("SetupTeam".to_string(), 1),
+        );
+        handle(&mut state, 1, &mut resp, HwProtocolMessage::Fix);
+        handle(&mut state, 1, &mut resp, HwProtocolMessage::Part(None));
+
+        // 2. Second fixed room with registered_only = false and hedgehogs set via /callvote
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::CreateRoom("OpenShoppa".to_string(), None),
+        );
+        handle(&mut state, 1, &mut resp, HwProtocolMessage::Fix);
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::CallVote(Some(VoteType::HedgehogsPerTeam(6))),
+        );
+        handle(&mut state, 1, &mut resp, HwProtocolMessage::Part(None));
+
+        // 3. Regular non-fixed room should NOT be persisted
+        handle(
+            &mut state,
+            1,
+            &mut resp,
+            HwProtocolMessage::CreateRoom("TempRoom".to_string(), None),
+        );
+
+        // Verify leaving OpenShoppa preserved registered_only = false
+        assert!(!state
+            .server
+            .find_room("OpenShoppa")
+            .unwrap()
+            .is_registration_required());
+        assert!(state
+            .server
+            .find_room("Racer")
+            .unwrap()
+            .is_registration_required());
+        assert!(fixed_path.exists());
+
+        // --- Second server lifecycle (simulated restart) ---
+        let mut restarted = ServerState::new_with_fixed_rooms_path(16, 16, fixed_path.clone());
+        restarted.assert_invariants();
+
+        assert!(restarted.server.find_room("TempRoom").is_none());
+
+        let racer = restarted
+            .server
+            .find_room("Racer")
+            .expect("Racer fixed room restored");
+        assert!(racer.is_fixed());
+        assert!(racer.is_registration_required());
+        assert!(!racer.is_join_restricted());
+        assert!(!racer.is_team_add_restricted());
+        assert_eq!(racer.master_id, None);
+        assert_eq!(racer.players_number, 0);
+        assert_eq!(racer.protocol_number, 60);
+        assert_eq!(racer.password.as_deref(), Some("pw"));
+        assert_eq!(racer.greeting, "Welcome to Racer!");
+        assert_eq!(racer.default_hedgehog_number, 1);
+        assert_eq!(racer.max_teams, 5);
+        assert_eq!(racer.config().theme, "Snow");
+        assert_eq!(racer.config().script, "Racer");
+        assert_eq!(racer.config().map_type, "+drawn+");
+        assert_eq!(racer.config().map_generator, 5);
+        assert_eq!(racer.config().feature_size, 18);
+        assert_eq!(racer.config().maze_size, 3);
+        assert_eq!(racer.config().template, 2);
+        assert_eq!(racer.config().seed, "racer-seed");
+        assert_eq!(racer.config().ammo.name, "RacerAmmo");
+        assert_eq!(
+            racer.config().ammo.settings.as_deref(),
+            Some("939192942219912103223511100120")
+        );
+        assert_eq!(racer.config().scheme.name, "RacerScheme");
+        assert_eq!(
+            racer.config().scheme.settings,
+            vec!["true".to_string(), "15".to_string()]
+        );
+        assert_eq!(racer.config().drawn_map.as_deref(), Some("AAAA"));
+        assert!(racer.saves.contains_key("map1"));
+        assert_eq!(racer.saves["map1"].location, "loc1");
+
+        let shoppa = restarted
+            .server
+            .find_room("OpenShoppa")
+            .expect("OpenShoppa fixed room restored");
+        assert!(shoppa.is_fixed());
+        assert!(!shoppa.is_registration_required());
+        assert_eq!(shoppa.default_hedgehog_number, 6);
+        assert_eq!(shoppa.max_teams, 8);
+
+        // Unregistered player cannot join Racer (registered_only = true), CAN join OpenShoppa
+        let _ = test_login(&mut restarted, 2, "Guest", None, 60);
+        assert!(!restarted.server.client(2).is_registered());
+        let mut guest_resp = Response::new(2);
+        handle(
+            &mut restarted,
+            2,
+            &mut guest_resp,
+            HwProtocolMessage::JoinRoom("Racer".to_string(), Some("pw".to_string())),
+        );
+        assert_eq!(restarted.server.client(2).room_id, None);
+
+        handle(
+            &mut restarted,
+            2,
+            &mut guest_resp,
+            HwProtocolMessage::JoinRoom("OpenShoppa".to_string(), None),
+        );
+        assert!(restarted.server.client(2).room_id.is_some());
+        handle(
+            &mut restarted,
+            2,
+            &mut guest_resp,
+            HwProtocolMessage::AddTeam(make_team("GuestTeam", 0)),
+        );
+        let shoppa_after = restarted.server.find_room("OpenShoppa").unwrap();
+        assert_eq!(
+            shoppa_after
+                .find_team(|t| t.name == "GuestTeam")
+                .unwrap()
+                .hedgehogs_number,
+            6
+        );
+        handle(
+            &mut restarted,
+            2,
+            &mut guest_resp,
+            HwProtocolMessage::Part(None),
+        );
+
+        // Registered player joins Racer and gets default_hedgehog_number = 1
+        let _ = test_login(&mut restarted, 3, "RegPlayer", None, 60);
+        restarted.server.client_mut(3).set_is_registered(true);
+        let mut reg_resp = Response::new(3);
+        handle(
+            &mut restarted,
+            3,
+            &mut reg_resp,
+            HwProtocolMessage::JoinRoom("Racer".to_string(), Some("pw".to_string())),
+        );
+        assert!(restarted.server.client(3).room_id.is_some());
+        handle(
+            &mut restarted,
+            3,
+            &mut reg_resp,
+            HwProtocolMessage::AddTeam(make_team("RegTeam", 0)),
+        );
+        assert_eq!(
+            restarted
+                .server
+                .find_room("Racer")
+                .unwrap()
+                .find_team(|t| t.name == "RegTeam")
+                .unwrap()
+                .hedgehogs_number,
+            1
+        );
+
+        // Admin delegates self in Racer, updates parameters, and unfixes OpenShoppa
+        let _ = test_login(&mut restarted, 4, "Admin2", None, 60);
+        restarted.server.client_mut(4).set_is_admin(true);
+        let mut admin_resp = Response::new(4);
+        handle(
+            &mut restarted,
+            4,
+            &mut admin_resp,
+            HwProtocolMessage::JoinRoom("Racer".to_string(), Some("pw".to_string())),
+        );
+        handle(
+            &mut restarted,
+            4,
+            &mut admin_resp,
+            HwProtocolMessage::Delegate("Admin2".to_string()),
+        );
+        handle(
+            &mut restarted,
+            4,
+            &mut admin_resp,
+            HwProtocolMessage::ToggleRegisteredOnly,
+        );
+        handle(
+            &mut restarted,
+            4,
+            &mut admin_resp,
+            HwProtocolMessage::MaxTeams(3),
+        );
+        handle(
+            &mut restarted,
+            4,
+            &mut admin_resp,
+            HwProtocolMessage::Part(None),
+        );
+
+        handle(
+            &mut restarted,
+            4,
+            &mut admin_resp,
+            HwProtocolMessage::JoinRoom("OpenShoppa".to_string(), None),
+        );
+        handle(
+            &mut restarted,
+            4,
+            &mut admin_resp,
+            HwProtocolMessage::Delegate("Admin2".to_string()),
+        );
+        handle(&mut restarted, 4, &mut admin_resp, HwProtocolMessage::Unfix);
+
+        // --- Third server lifecycle: updates and unfix persisted ---
+        let restarted2 = ServerState::new_with_fixed_rooms_path(16, 16, fixed_path.clone());
+        restarted2.assert_invariants();
+        assert!(restarted2.server.find_room("OpenShoppa").is_none());
+        let racer2 = restarted2
+            .server
+            .find_room("Racer")
+            .expect("Racer still present");
+        assert!(!racer2.is_registration_required());
+        assert_eq!(racer2.max_teams, 3);
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

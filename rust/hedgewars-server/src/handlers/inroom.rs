@@ -459,7 +459,7 @@ pub fn handle(
         LoadRoom(filename) => {
             if client.is_admin() {
                 match std::fs::read_to_string(&filename) {
-                    Ok(contents) => match room_control.room_mut().set_saves(&contents) {
+                    Ok(contents) => match room_control.set_room_saves(&contents) {
                         Ok(()) => {
                             response.add(server_chat(ROOM_CONFIG_LOADED.to_string()).send_self());
                         }

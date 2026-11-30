@@ -6,7 +6,10 @@ use bitflags::*;
 use hedgewars_network_protocol::types::{GameCfg, RoomConfig, TeamInfo, MAX_HEDGEHOGS_PER_TEAM};
 use serde_derive::{Deserialize, Serialize};
 use serde_yaml;
-use std::{collections::HashMap, iter};
+use std::{
+    collections::{BTreeMap, HashMap},
+    iter,
+};
 
 pub const MAX_TEAMS_IN_ROOM: u8 = 8;
 pub const MAX_HEDGEHOGS_IN_ROOM: u8 = MAX_TEAMS_IN_ROOM * MAX_HEDGEHOGS_PER_TEAM;
@@ -102,10 +105,37 @@ impl GameInfo {
     }
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RoomSave {
     pub location: String,
     config: RoomConfig,
+}
+
+fn default_hedgehog_number() -> u8 {
+    4
+}
+
+fn default_max_teams() -> u8 {
+    MAX_TEAMS_IN_ROOM
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct FixedRoomData {
+    pub name: String,
+    pub protocol_number: u16,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub password: Option<String>,
+    #[serde(default)]
+    pub greeting: String,
+    #[serde(default)]
+    pub registered_only: bool,
+    #[serde(default = "default_hedgehog_number")]
+    pub default_hedgehog_number: u8,
+    #[serde(default = "default_max_teams")]
+    pub max_teams: u8,
+    pub config: RoomConfig,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub saves: BTreeMap<String, RoomSave>,
 }
 
 bitflags! {
@@ -159,6 +189,41 @@ impl HwRoom {
             game_info: None,
             bans: Vec::new(),
         }
+    }
+
+    pub fn to_fixed_room_data(&self) -> FixedRoomData {
+        FixedRoomData {
+            name: self.name.clone(),
+            protocol_number: self.protocol_number,
+            password: self.password.clone(),
+            greeting: self.greeting.clone(),
+            registered_only: self.is_registration_required(),
+            default_hedgehog_number: self.default_hedgehog_number,
+            max_teams: self.max_teams,
+            config: self.config.clone(),
+            saves: self
+                .saves
+                .iter()
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect(),
+        }
+    }
+
+    pub fn from_fixed_room_data(id: RoomId, data: FixedRoomData) -> HwRoom {
+        let mut room = HwRoom::new(id);
+        room.name = data.name;
+        room.protocol_number = data.protocol_number;
+        room.password = data.password;
+        room.greeting = data.greeting;
+        room.set_is_fixed(true);
+        room.set_unregistered_players_restriction(data.registered_only);
+        room.default_hedgehog_number = data
+            .default_hedgehog_number
+            .clamp(1, MAX_HEDGEHOGS_PER_TEAM);
+        room.max_teams = data.max_teams.clamp(2, MAX_TEAMS_IN_ROOM);
+        room.config = data.config;
+        room.saves = data.saves.into_iter().collect();
+        room
     }
 
     pub fn hedgehogs_number(&self) -> u8 {

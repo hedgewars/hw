@@ -2,7 +2,7 @@ use super::{
     anteroom::HwAnteroomClient,
     client::HwClient,
     indexslab::IndexSlab,
-    room::HwRoom,
+    room::{FixedRoomData, HwRoom},
     types::{CheckerId, ClientId, RoomId, Voting},
 };
 use crate::utils;
@@ -216,6 +216,7 @@ pub struct HwServer {
     flags: ServerFlags,
     greetings: ServerGreetings,
     config_dirty: bool,
+    fixed_rooms_dirty: bool,
     record_unregistered_replays: bool,
     pub replay_storage: Option<ReplayStorage>,
 }
@@ -234,6 +235,7 @@ impl HwServer {
             latest_protocol: 58,
             flags: ServerFlags::empty(),
             config_dirty: false,
+            fixed_rooms_dirty: false,
             record_unregistered_replays: true,
             replay_storage: Some(ReplayStorage::new()),
         }
@@ -243,6 +245,60 @@ impl HwServer {
         let dirty = self.config_dirty;
         self.config_dirty = false;
         dirty
+    }
+
+    pub fn take_fixed_rooms_dirty(&mut self) -> bool {
+        let dirty = self.fixed_rooms_dirty;
+        self.fixed_rooms_dirty = false;
+        dirty
+    }
+
+    pub fn export_fixed_rooms(&self) -> Vec<FixedRoomData> {
+        let mut rooms: Vec<_> = self
+            .rooms
+            .iter()
+            .filter(|(_, r)| r.is_fixed() && r.protocol_number != 0)
+            .map(|(_, r)| r.to_fixed_room_data())
+            .collect();
+        rooms.sort_by(|a, b| {
+            a.protocol_number
+                .cmp(&b.protocol_number)
+                .then_with(|| a.name.cmp(&b.name))
+        });
+        rooms
+    }
+
+    pub fn load_fixed_rooms(&mut self, rooms: Vec<FixedRoomData>) -> usize {
+        let mut loaded = 0;
+        for data in rooms {
+            if data.protocol_number == 0 || utils::is_name_illegal(&data.name) {
+                warn!(
+                    "Skipping invalid persisted fixed room '{}' (proto: {})",
+                    data.name, data.protocol_number
+                );
+                continue;
+            }
+            if self.has_room(&data.name) {
+                warn!("Skipping duplicate persisted fixed room '{}'", data.name);
+                continue;
+            }
+            let entry = self.rooms.vacant_entry();
+            let room_id = entry.key();
+            let room = HwRoom::from_fixed_room_data(room_id, data);
+            info!(
+                "Restored fixed room '{}' (id: {}, proto: {}, registered_only: {}, default_hh: {}, max_teams: {}, saves: {})",
+                room.name,
+                room.id,
+                room.protocol_number,
+                room.is_registration_required(),
+                room.default_hedgehog_number,
+                room.max_teams,
+                room.saves.len()
+            );
+            entry.insert(room);
+            loaded += 1;
+        }
+        loaded
     }
 
     pub fn latest_protocol(&self) -> u16 {
@@ -919,7 +975,11 @@ impl HwServer {
 
     pub fn set_room_saves(&mut self, room_id: RoomId, text: &str) -> Result<(), serde_yaml::Error> {
         if let Some(room) = self.rooms.get_mut(room_id) {
-            room.set_saves(text)
+            let res = room.set_saves(text);
+            if res.is_ok() && room.is_fixed() {
+                self.fixed_rooms_dirty = true;
+            }
+            res
         } else {
             Ok(())
         }
@@ -1089,7 +1149,9 @@ impl<'a> HwRoomControl<'a> {
             let room = self.room_mut();
             room.set_join_restriction(false);
             room.set_team_add_restriction(false);
-            room.set_unregistered_players_restriction(is_fixed);
+            if !is_fixed {
+                room.set_unregistered_players_restriction(false);
+            }
         }
 
         if self.is_room_removed {
@@ -1189,7 +1251,9 @@ impl<'a> HwRoomControl<'a> {
                         }
                         room.set_join_restriction(false);
                         room.set_team_add_restriction(false);
-                        room.set_unregistered_players_restriction(is_fixed);
+                        if !is_fixed {
+                            room.set_unregistered_players_restriction(false);
+                        }
                         Ok(ChangeMasterResult {
                             old_master_id,
                             new_master_id,
@@ -1261,6 +1325,9 @@ impl<'a> HwRoomControl<'a> {
                 let seed = thread_rng().gen_range(0..1_000_000_000).to_string();
                 let cfg = GameCfg::Seed(seed);
                 self.room_mut().set_config(cfg.clone());
+                if self.room().is_fixed() {
+                    self.server.fixed_rooms_dirty = true;
+                }
                 Some(VoteEffect::NewSeed(cfg))
             }
             VoteType::HedgehogsPerTeam(number) => {
@@ -1309,16 +1376,27 @@ impl<'a> HwRoomControl<'a> {
 
     pub fn toggle_flag(&mut self, flags: super::room::RoomFlags) -> bool {
         let (client, room) = self.get_mut();
-        if client.is_master() {
+        let is_master = client.is_master();
+        let mark_dirty = if is_master {
             room.flags.toggle(flags);
+            room.is_fixed() && flags.contains(super::room::RoomFlags::REGISTRATION_REQUIRED)
+        } else {
+            false
+        };
+        if mark_dirty {
+            self.server.fixed_rooms_dirty = true;
         }
-        client.is_master()
+        is_master
     }
 
     pub fn fix_room(&mut self) -> Result<(), AccessError> {
         let (client, room) = self.get_mut();
         if client.is_admin() {
+            if let Some(first_team) = room.teams.first() {
+                room.default_hedgehog_number = first_team.info.hedgehogs_number;
+            }
             room.set_is_fixed(true);
+            self.server.fixed_rooms_dirty = true;
             Ok(())
         } else {
             Err(AccessError())
@@ -1328,7 +1406,11 @@ impl<'a> HwRoomControl<'a> {
     pub fn unfix_room(&mut self) -> Result<(), AccessError> {
         let (client, room) = self.get_mut();
         if client.is_admin() {
+            let was_fixed = room.is_fixed();
             room.set_is_fixed(false);
+            if was_fixed {
+                self.server.fixed_rooms_dirty = true;
+            }
             Ok(())
         } else {
             Err(AccessError())
@@ -1358,7 +1440,11 @@ impl<'a> HwRoomControl<'a> {
         if client.is_admin() || (client.is_master() && !room.is_fixed()) {
             let msg = greeting.unwrap_or_default();
             let is_empty = msg.is_empty();
+            let is_fixed = room.is_fixed();
             room.greeting = msg;
+            if is_fixed {
+                self.server.fixed_rooms_dirty = true;
+            }
             Ok(is_empty)
         } else {
             Err(AccessError())
@@ -1373,7 +1459,11 @@ impl<'a> HwRoomControl<'a> {
         } else if !(2..=super::room::MAX_TEAMS_IN_ROOM).contains(&count) {
             Err(InvalidNumber)
         } else {
+            let is_fixed = room.is_fixed();
             room.max_teams = count;
+            if is_fixed {
+                self.server.fixed_rooms_dirty = true;
+            }
             Ok(())
         }
     }
@@ -1386,6 +1476,8 @@ impl<'a> HwRoomControl<'a> {
         use SetHedgehogsError::*;
         let (client, room) = self.get_mut();
         let addable_hedgehogs = room.addable_hedgehogs();
+        let is_fixed = room.is_fixed();
+        let is_first_team = room.teams.first().is_some_and(|t| t.info.name == team_name);
         if let Some((_, team)) = room.find_team_and_owner_mut(|t| t.name == team_name) {
             let max_hedgehogs = min(
                 hedgewars_network_protocol::types::MAX_HEDGEHOGS_PER_TEAM,
@@ -1397,6 +1489,10 @@ impl<'a> HwRoomControl<'a> {
                 Err(InvalidNumber(team.hedgehogs_number))
             } else {
                 team.hedgehogs_number = number;
+                if is_fixed && is_first_team {
+                    room.default_hedgehog_number = number;
+                    self.server.fixed_rooms_dirty = true;
+                }
                 Ok(())
             }
         } else {
@@ -1405,7 +1501,13 @@ impl<'a> HwRoomControl<'a> {
     }
 
     pub fn set_hedgehogs_number(&mut self, number: u8) -> Vec<String> {
-        self.room_mut().set_hedgehogs_number(number)
+        let prev = self.room().default_hedgehog_number;
+        let is_fixed = self.room().is_fixed();
+        let names = self.room_mut().set_hedgehogs_number(number);
+        if is_fixed && self.room().default_hedgehog_number != prev {
+            self.server.fixed_rooms_dirty = true;
+        }
+        names
     }
 
     pub fn add_team(&mut self, mut info: Box<TeamInfo>) -> Result<&TeamInfo, AddTeamError> {
@@ -1491,14 +1593,30 @@ impl<'a> HwRoomControl<'a> {
 
     pub fn save_config(&mut self, name: String, location: String) {
         self.room_mut().save_config(name, location);
+        if self.room().is_fixed() {
+            self.server.fixed_rooms_dirty = true;
+        }
     }
 
     pub fn load_config(&mut self, name: &str) -> Option<&str> {
-        self.room_mut().load_config(name)
+        let is_fixed = self.server.rooms[self.room_id].is_fixed();
+        let has_save = self.server.rooms[self.room_id].saves.contains_key(name);
+        if is_fixed && has_save {
+            self.server.fixed_rooms_dirty = true;
+        }
+        self.server.rooms[self.room_id].load_config(name)
     }
 
     pub fn delete_config(&mut self, name: &str) -> bool {
-        self.room_mut().delete_config(name)
+        let deleted = self.room_mut().delete_config(name);
+        if deleted && self.room().is_fixed() {
+            self.server.fixed_rooms_dirty = true;
+        }
+        deleted
+    }
+
+    pub fn set_room_saves(&mut self, text: &str) -> Result<(), serde_yaml::Error> {
+        self.server.set_room_saves(self.room_id, text)
     }
 
     pub fn toggle_ready(&mut self) -> bool {
