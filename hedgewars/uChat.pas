@@ -31,6 +31,7 @@ procedure CloseChat;
 procedure RestoreChat;
 procedure AddChatString(s: shortstring);
 procedure DrawChat;
+function  GetChatBottom: LongInt;
 procedure KeyPressChat(keysym: TSDL_Keysym);
 procedure SendHogSpeech(s: shortstring);
 procedure CopyToClipboard(var newContent: shortstring);
@@ -101,6 +102,7 @@ const
 const PaddingFactor = 0.125; // relative to font size in pixels
 
 var Padding, ClHeight: integer;
+    ChatBottom: LongInt;
     LastChatScaleValue, LastUIScaleValue: real;
     SkipNextInput: boolean;
 
@@ -381,8 +383,13 @@ else
 FreeAndNilTexture(InputLinePrefix.Tex);
 end;
 
+function GetChatBottom: LongInt;
+begin
+    GetChatBottom:= ChatBottom;
+end;
+
 procedure DrawChat;
-var i, t, left, top, cnt: LongInt;
+var i, t, left, top, startTop, cnt: LongInt;
     selRect: TSDL_Rect;
     c: char;
 begin
@@ -406,10 +413,13 @@ if top > cScreenHeight - ClHeight - 60 then
     top:= cScreenHeight - ClHeight - 60;
     top:= i + top - (top mod ClHeight);
     end;
+startTop:= top;
+ChatBottom:= 0;
 
 // draw chat input line first and under all other lines
 if isInChatMode and (InputStr.Tex <> nil) then
     begin
+    ChatBottom:= startTop + ClHeight;
 
     if InputLinePrefix.Tex = nil then
         RenderChatLineTex(InputLinePrefix, InputLinePrefix.s);
@@ -512,6 +522,8 @@ if ((not ChatHidden) or showAll) and (UIDisplay <> uiNone) then
         end;
 
     visibleCount:= cnt;
+    if (cnt > 0) and (ChatBottom < startTop) then
+        ChatBottom:= startTop;
     end;
 end;
 
@@ -1403,6 +1415,7 @@ begin
     localLastStr:= 0;
     history:= 0;
     visibleCount:= 0;
+    ChatBottom:= 0;
     showAll:= false;
     ChatReady:= false;
     missedCount:= 0;

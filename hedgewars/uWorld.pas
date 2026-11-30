@@ -1713,12 +1713,14 @@ DrawScreenWidget(@pauseButton);
 if UIDisplay <> uiNone then
     DrawCaptions;
 
-// Lag alert
-if isInLag then
-    DrawSprite(sprLag, 32 - (cScreenWidth shr 1), 32, (RealTicks shr 7) mod 12);
-
 // Chat
 DrawChat;
+
+// Lag alert
+if isInLag then
+    DrawSprite(sprLag, 32 - (cScreenWidth shr 1),
+        Max(32, Min(GetChatBottom + 8, cScreenHeight - SpritesData[sprLag].Height - 8)),
+        (RealTicks shr 7) mod 12);
 
 
 // Mission panel
