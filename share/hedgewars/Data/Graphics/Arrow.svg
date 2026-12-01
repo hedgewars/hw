@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="16" height="128" viewBox="0 0 16 128">
+  <defs>
+    <clipPath id="cellClip"><rect x="0" y="0" width="16" height="16"/></clipPath>
+    <clipPath id="arrowClip"><path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z"/></clipPath>
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fccaf6"/>
+      <stop offset="52%" stop-color="#f29ce7"/>
+      <stop offset="100%" stop-color="#d66bcc"/>
+    </linearGradient>
+    <linearGradient id="sheenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- Frame 0 -->
+  <g id="frame-0" transform="translate(0, 0)" clip-path="url(#cellClip)">
+    <path d="M 2.40,2.20 Q 5.91,1.26 9.20,1.30 Q 8.03,3.63 6.10,5.50 Z" fill="#bae6ff"/>
+    <path d="M 4.25,3.85 L 9.20,1.30 Q 8.03,3.63 6.10,5.50 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 2.40,2.20 Q 5.91,1.26 9.20,1.30 Q 8.03,3.63 6.10,5.50" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 4.50,4.10 Q 8.29,3.25 11.73,3.39 Q 10.05,5.53 7.60,7.10 Z" fill="#91cbfd"/>
+    <path d="M 6.05,5.60 L 11.73,3.39 Q 10.05,5.53 7.60,7.10 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 4.50,4.10 Q 8.29,3.25 11.73,3.39 Q 10.05,5.53 7.60,7.10" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 6.40,5.90 Q 10.41,6.00 13.74,7.00 Q 11.42,8.35 8.50,8.90 Z" fill="#5faafc"/>
+    <path d="M 7.45,7.40 L 13.74,7.00 Q 11.42,8.35 8.50,8.90 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 6.40,5.90 Q 10.41,6.00 13.74,7.00 Q 11.42,8.35 8.50,8.90" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="url(#bodyGrad)"/>
+    <g clip-path="url(#arrowClip)">
+      <path d="M 0.95,11.9 L 3.8,9.4 L 5.8,13.9 L 7.5,13.6 L 5.6,9.2 L 9.4,8.9 L 10.8,10.2 L 6.6,15.2 L 0.5,13.2 Z" fill="#d66bcc" opacity="0.60"/>
+      <polygon points="-13.00,0 -9.00,0 -19.00,16 -23.00,16" fill="url(#sheenGrad)"/>
+      <polygon points="-2.00,0 2.00,0 -8.00,16 -12.00,16" fill="url(#sheenGrad)"/>
+      <polygon points="9.00,0 13.00,0 3.00,16 -1.00,16" fill="url(#sheenGrad)"/>
+      <polygon points="20.00,0 24.00,0 14.00,16 10.00,16" fill="url(#sheenGrad)"/>
+      <path d="M 1.65,1.95 L 1.65,10.0" stroke="#ffe8fd" stroke-width="0.8" stroke-linecap="round" opacity="0.75"/>
+    </g>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="none" stroke="#9f086e" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <!-- Frame 1 -->
+  <g id="frame-1" transform="translate(0, 16)" clip-path="url(#cellClip)">
+    <path d="M 2.40,2.20 Q 6.40,1.35 10.01,1.50 Q 8.44,3.76 6.10,5.50 Z" fill="#a9dafe"/>
+    <path d="M 4.25,3.85 L 10.01,1.50 Q 8.44,3.76 6.10,5.50 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 2.40,2.20 Q 6.40,1.35 10.01,1.50 Q 8.44,3.76 6.10,5.50" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 4.50,4.10 Q 8.68,3.42 12.35,3.74 Q 10.35,5.73 7.60,7.10 Z" fill="#b2e1fe"/>
+    <path d="M 6.05,5.60 L 12.35,3.74 Q 10.35,5.73 7.60,7.10 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 4.50,4.10 Q 8.68,3.42 12.35,3.74 Q 10.35,5.73 7.60,7.10" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 6.40,5.90 Q 10.10,5.76 13.25,6.55 Q 11.18,8.10 8.50,8.90 Z" fill="#77bafc"/>
+    <path d="M 7.45,7.40 L 13.25,6.55 Q 11.18,8.10 8.50,8.90 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 6.40,5.90 Q 10.10,5.76 13.25,6.55 Q 11.18,8.10 8.50,8.90" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="url(#bodyGrad)"/>
+    <g clip-path="url(#arrowClip)">
+      <path d="M 0.95,11.9 L 3.8,9.4 L 5.8,13.9 L 7.5,13.6 L 5.6,9.2 L 9.4,8.9 L 10.8,10.2 L 6.6,15.2 L 0.5,13.2 Z" fill="#d66bcc" opacity="0.60"/>
+      <polygon points="-11.62,0 -7.62,0 -17.62,16 -21.62,16" fill="url(#sheenGrad)"/>
+      <polygon points="-0.62,0 3.38,0 -6.62,16 -10.62,16" fill="url(#sheenGrad)"/>
+      <polygon points="10.38,0 14.38,0 4.38,16 0.38,16" fill="url(#sheenGrad)"/>
+      <polygon points="21.38,0 25.38,0 15.38,16 11.38,16" fill="url(#sheenGrad)"/>
+      <path d="M 1.65,1.95 L 1.65,10.0" stroke="#ffe8fd" stroke-width="0.8" stroke-linecap="round" opacity="0.75"/>
+    </g>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="none" stroke="#9f086e" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <!-- Frame 2 -->
+  <g id="frame-2" transform="translate(0, 32)" clip-path="url(#cellClip)">
+    <path d="M 2.40,2.20 Q 6.60,1.39 10.35,1.58 Q 8.61,3.82 6.10,5.50 Z" fill="#83c2fd"/>
+    <path d="M 4.25,3.85 L 10.35,1.58 Q 8.61,3.82 6.10,5.50 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 2.40,2.20 Q 6.60,1.39 10.35,1.58 Q 8.61,3.82 6.10,5.50" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 4.50,4.10 Q 9.28,3.72 13.35,4.30 Q 10.85,6.05 7.60,7.10 Z" fill="#b7e4fe"/>
+    <path d="M 6.05,5.60 L 13.35,4.30 Q 10.85,6.05 7.60,7.10 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 4.50,4.10 Q 9.28,3.72 13.35,4.30 Q 10.85,6.05 7.60,7.10" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 6.40,5.90 Q 10.17,5.82 13.37,6.66 Q 11.24,8.17 8.50,8.90 Z" fill="#9ed3fe"/>
+    <path d="M 7.45,7.40 L 13.37,6.66 Q 11.24,8.17 8.50,8.90 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 6.40,5.90 Q 10.17,5.82 13.37,6.66 Q 11.24,8.17 8.50,8.90" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="url(#bodyGrad)"/>
+    <g clip-path="url(#arrowClip)">
+      <path d="M 0.95,11.9 L 3.8,9.4 L 5.8,13.9 L 7.5,13.6 L 5.6,9.2 L 9.4,8.9 L 10.8,10.2 L 6.6,15.2 L 0.5,13.2 Z" fill="#d66bcc" opacity="0.60"/>
+      <polygon points="-10.25,0 -6.25,0 -16.25,16 -20.25,16" fill="url(#sheenGrad)"/>
+      <polygon points="0.75,0 4.75,0 -5.25,16 -9.25,16" fill="url(#sheenGrad)"/>
+      <polygon points="11.75,0 15.75,0 5.75,16 1.75,16" fill="url(#sheenGrad)"/>
+      <polygon points="22.75,0 26.75,0 16.75,16 12.75,16" fill="url(#sheenGrad)"/>
+      <path d="M 1.65,1.95 L 1.65,10.0" stroke="#ffe8fd" stroke-width="0.8" stroke-linecap="round" opacity="0.75"/>
+    </g>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="none" stroke="#9f086e" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <!-- Frame 3 -->
+  <g id="frame-3" transform="translate(0, 48)" clip-path="url(#cellClip)">
+    <path d="M 2.40,2.20 Q 6.40,1.35 10.01,1.50 Q 8.44,3.76 6.10,5.50 Z" fill="#64adfc"/>
+    <path d="M 4.25,3.85 L 10.01,1.50 Q 8.44,3.76 6.10,5.50 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 2.40,2.20 Q 6.40,1.35 10.01,1.50 Q 8.44,3.76 6.10,5.50" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 4.50,4.10 Q 9.76,3.95 14.15,4.74 Q 11.26,6.30 7.60,7.10 Z" fill="#9dd2fe"/>
+    <path d="M 6.05,5.60 L 14.15,4.74 Q 11.26,6.30 7.60,7.10 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 4.50,4.10 Q 9.76,3.95 14.15,4.74 Q 11.26,6.30 7.60,7.10" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 6.40,5.90 Q 10.59,6.15 14.04,7.26 Q 11.56,8.50 8.50,8.90 Z" fill="#b8e4fe"/>
+    <path d="M 7.45,7.40 L 14.04,7.26 Q 11.56,8.50 8.50,8.90 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 6.40,5.90 Q 10.59,6.15 14.04,7.26 Q 11.56,8.50 8.50,8.90" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="url(#bodyGrad)"/>
+    <g clip-path="url(#arrowClip)">
+      <path d="M 0.95,11.9 L 3.8,9.4 L 5.8,13.9 L 7.5,13.6 L 5.6,9.2 L 9.4,8.9 L 10.8,10.2 L 6.6,15.2 L 0.5,13.2 Z" fill="#d66bcc" opacity="0.60"/>
+      <polygon points="-8.88,0 -4.88,0 -14.88,16 -18.88,16" fill="url(#sheenGrad)"/>
+      <polygon points="2.12,0 6.12,0 -3.88,16 -7.88,16" fill="url(#sheenGrad)"/>
+      <polygon points="13.12,0 17.12,0 7.12,16 3.12,16" fill="url(#sheenGrad)"/>
+      <polygon points="24.12,0 28.12,0 18.12,16 14.12,16" fill="url(#sheenGrad)"/>
+      <path d="M 1.65,1.95 L 1.65,10.0" stroke="#ffe8fd" stroke-width="0.8" stroke-linecap="round" opacity="0.75"/>
+    </g>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="none" stroke="#9f086e" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <!-- Frame 4 -->
+  <g id="frame-4" transform="translate(0, 64)" clip-path="url(#cellClip)">
+    <path d="M 2.40,2.20 Q 5.91,1.26 9.20,1.30 Q 8.03,3.63 6.10,5.50 Z" fill="#5ca8fc"/>
+    <path d="M 4.25,3.85 L 9.20,1.30 Q 8.03,3.63 6.10,5.50 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 2.40,2.20 Q 5.91,1.26 9.20,1.30 Q 8.03,3.63 6.10,5.50" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 4.50,4.10 Q 9.83,3.99 14.27,4.81 Q 11.32,6.34 7.60,7.10 Z" fill="#76b9fc"/>
+    <path d="M 6.05,5.60 L 14.27,4.81 Q 11.32,6.34 7.60,7.10 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 4.50,4.10 Q 9.83,3.99 14.27,4.81 Q 11.32,6.34 7.60,7.10" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 6.40,5.90 Q 11.09,6.56 14.86,8.00 Q 11.96,8.90 8.50,8.90 Z" fill="#b1e0fe"/>
+    <path d="M 7.45,7.40 L 14.86,8.00 Q 11.96,8.90 8.50,8.90 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 6.40,5.90 Q 11.09,6.56 14.86,8.00 Q 11.96,8.90 8.50,8.90" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="url(#bodyGrad)"/>
+    <g clip-path="url(#arrowClip)">
+      <path d="M 0.95,11.9 L 3.8,9.4 L 5.8,13.9 L 7.5,13.6 L 5.6,9.2 L 9.4,8.9 L 10.8,10.2 L 6.6,15.2 L 0.5,13.2 Z" fill="#d66bcc" opacity="0.60"/>
+      <polygon points="-7.50,0 -3.50,0 -13.50,16 -17.50,16" fill="url(#sheenGrad)"/>
+      <polygon points="3.50,0 7.50,0 -2.50,16 -6.50,16" fill="url(#sheenGrad)"/>
+      <polygon points="14.50,0 18.50,0 8.50,16 4.50,16" fill="url(#sheenGrad)"/>
+      <polygon points="25.50,0 29.50,0 19.50,16 15.50,16" fill="url(#sheenGrad)"/>
+      <path d="M 1.65,1.95 L 1.65,10.0" stroke="#ffe8fd" stroke-width="0.8" stroke-linecap="round" opacity="0.75"/>
+    </g>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="none" stroke="#9f086e" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <!-- Frame 5 -->
+  <g id="frame-5" transform="translate(0, 80)" clip-path="url(#cellClip)">
+    <path d="M 2.40,2.20 Q 5.42,1.18 8.39,1.10 Q 7.64,3.50 6.10,5.50 Z" fill="#64adfc"/>
+    <path d="M 4.25,3.85 L 8.39,1.10 Q 7.64,3.50 6.10,5.50 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 2.40,2.20 Q 5.42,1.18 8.39,1.10 Q 7.64,3.50 6.10,5.50" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 4.50,4.10 Q 9.46,3.80 13.65,4.46 Q 11.00,6.14 7.60,7.10 Z" fill="#5faafc"/>
+    <path d="M 6.05,5.60 L 13.65,4.46 Q 11.00,6.14 7.60,7.10 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 4.50,4.10 Q 9.46,3.80 13.65,4.46 Q 11.00,6.14 7.60,7.10" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 6.40,5.90 Q 11.14,6.81 14.90,8.45 Q 11.95,9.15 8.50,8.90 Z" fill="#8fcafd"/>
+    <path d="M 7.45,7.40 L 14.90,8.45 Q 11.95,9.15 8.50,8.90 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 6.40,5.90 Q 11.14,6.81 14.90,8.45 Q 11.95,9.15 8.50,8.90" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="url(#bodyGrad)"/>
+    <g clip-path="url(#arrowClip)">
+      <path d="M 0.95,11.9 L 3.8,9.4 L 5.8,13.9 L 7.5,13.6 L 5.6,9.2 L 9.4,8.9 L 10.8,10.2 L 6.6,15.2 L 0.5,13.2 Z" fill="#d66bcc" opacity="0.60"/>
+      <polygon points="-6.12,0 -2.12,0 -12.12,16 -16.12,16" fill="url(#sheenGrad)"/>
+      <polygon points="4.88,0 8.88,0 -1.12,16 -5.12,16" fill="url(#sheenGrad)"/>
+      <polygon points="15.88,0 19.88,0 9.88,16 5.88,16" fill="url(#sheenGrad)"/>
+      <polygon points="26.88,0 30.88,0 20.88,16 16.88,16" fill="url(#sheenGrad)"/>
+      <path d="M 1.65,1.95 L 1.65,10.0" stroke="#ffe8fd" stroke-width="0.8" stroke-linecap="round" opacity="0.75"/>
+    </g>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="none" stroke="#9f086e" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <!-- Frame 6 -->
+  <g id="frame-6" transform="translate(0, 96)" clip-path="url(#cellClip)">
+    <path d="M 2.40,2.20 Q 5.21,1.15 8.05,1.02 Q 7.47,3.43 6.10,5.50 Z" fill="#83c2fd"/>
+    <path d="M 4.25,3.85 L 8.05,1.02 Q 7.47,3.43 6.10,5.50 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 2.40,2.20 Q 5.21,1.15 8.05,1.02 Q 7.47,3.43 6.10,5.50" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 4.50,4.10 Q 8.86,3.51 12.65,3.90 Q 10.50,5.83 7.60,7.10 Z" fill="#5ca8fc"/>
+    <path d="M 6.05,5.60 L 12.65,3.90 Q 10.50,5.83 7.60,7.10 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 4.50,4.10 Q 8.86,3.51 12.65,3.90 Q 10.50,5.83 7.60,7.10" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 6.40,5.90 Q 11.14,6.74 14.90,8.34 Q 11.96,9.09 8.50,8.90 Z" fill="#6bb2fc"/>
+    <path d="M 7.45,7.40 L 14.90,8.34 Q 11.96,9.09 8.50,8.90 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 6.40,5.90 Q 11.14,6.74 14.90,8.34 Q 11.96,9.09 8.50,8.90" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="url(#bodyGrad)"/>
+    <g clip-path="url(#arrowClip)">
+      <path d="M 0.95,11.9 L 3.8,9.4 L 5.8,13.9 L 7.5,13.6 L 5.6,9.2 L 9.4,8.9 L 10.8,10.2 L 6.6,15.2 L 0.5,13.2 Z" fill="#d66bcc" opacity="0.60"/>
+      <polygon points="-4.75,0 -0.75,0 -10.75,16 -14.75,16" fill="url(#sheenGrad)"/>
+      <polygon points="6.25,0 10.25,0 0.25,16 -3.75,16" fill="url(#sheenGrad)"/>
+      <polygon points="17.25,0 21.25,0 11.25,16 7.25,16" fill="url(#sheenGrad)"/>
+      <polygon points="28.25,0 32.25,0 22.25,16 18.25,16" fill="url(#sheenGrad)"/>
+      <path d="M 1.65,1.95 L 1.65,10.0" stroke="#ffe8fd" stroke-width="0.8" stroke-linecap="round" opacity="0.75"/>
+    </g>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="none" stroke="#9f086e" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <!-- Frame 7 -->
+  <g id="frame-7" transform="translate(0, 112)" clip-path="url(#cellClip)">
+    <path d="M 2.40,2.20 Q 5.42,1.18 8.39,1.10 Q 7.64,3.50 6.10,5.50 Z" fill="#a9dafe"/>
+    <path d="M 4.25,3.85 L 8.39,1.10 Q 7.64,3.50 6.10,5.50 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 2.40,2.20 Q 5.42,1.18 8.39,1.10 Q 7.64,3.50 6.10,5.50" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 4.50,4.10 Q 8.37,3.28 11.85,3.46 Q 10.11,5.57 7.60,7.10 Z" fill="#6cb3fc"/>
+    <path d="M 6.05,5.60 L 11.85,3.46 Q 10.11,5.57 7.60,7.10 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 4.50,4.10 Q 8.37,3.28 11.85,3.46 Q 10.11,5.57 7.60,7.10" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 6.40,5.90 Q 10.91,6.41 14.56,7.74 Q 11.81,8.76 8.50,8.90 Z" fill="#5ca8fc"/>
+    <path d="M 7.45,7.40 L 14.56,7.74 Q 11.81,8.76 8.50,8.90 Z" fill="#2c78d2" opacity="0.70"/>
+    <path d="M 6.40,5.90 Q 10.91,6.41 14.56,7.74 Q 11.81,8.76 8.50,8.90" fill="none" stroke="#9f086e" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="url(#bodyGrad)"/>
+    <g clip-path="url(#arrowClip)">
+      <path d="M 0.95,11.9 L 3.8,9.4 L 5.8,13.9 L 7.5,13.6 L 5.6,9.2 L 9.4,8.9 L 10.8,10.2 L 6.6,15.2 L 0.5,13.2 Z" fill="#d66bcc" opacity="0.60"/>
+      <polygon points="-3.38,0 0.62,0 -9.38,16 -13.38,16" fill="url(#sheenGrad)"/>
+      <polygon points="7.62,0 11.62,0 1.62,16 -2.38,16" fill="url(#sheenGrad)"/>
+      <polygon points="18.62,0 22.62,0 12.62,16 8.62,16" fill="url(#sheenGrad)"/>
+      <polygon points="29.62,0 33.62,0 23.62,16 19.62,16" fill="url(#sheenGrad)"/>
+      <path d="M 1.65,1.95 L 1.65,10.0" stroke="#ffe8fd" stroke-width="0.8" stroke-linecap="round" opacity="0.75"/>
+    </g>
+    <path d="M 0.95,0.95 L 0.95,11.9 L 3.8,9.4 L 5.8,13.9 Q 6.7,14.3 7.5,13.6 L 5.6,9.2 L 9.4,8.9 Z" fill="none" stroke="#9f086e" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>
