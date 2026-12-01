@@ -1320,7 +1320,7 @@ impl<'a> HwRoomControl<'a> {
                     None
                 }
             }
-            VoteType::Pause => Some(VoteEffect::Pause).filter(|_| self.toggle_pause()),
+            VoteType::Pause => self.toggle_pause().then_some(VoteEffect::Pause),
             VoteType::NewSeed => {
                 let seed = thread_rng().gen_range(0..1_000_000_000).to_string();
                 let cfg = GameCfg::Seed(seed);

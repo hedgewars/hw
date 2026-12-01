@@ -641,11 +641,13 @@ mod tests {
 
     #[test]
     fn test_replay_haskell_roundtrip_with_utf8_and_digits() {
-        let mut team = TeamInfo::default();
-        team.owner = "unC0Rr".to_string();
-        team.name = "He \"test\" \\team".to_string();
-        team.color = 0;
-        team.hedgehogs_number = 4;
+        let mut team = TeamInfo {
+            owner: "unC0Rr".to_string(),
+            name: "He \"test\" \\team".to_string(),
+            color: 0,
+            hedgehogs_number: 4,
+            ..Default::default()
+        };
         team.hedgehogs[0] = HedgehogInfo {
             name: "Absalomжббдь0230".to_string(),
             hat: "cyborg1".to_string(),
@@ -669,11 +671,13 @@ mod tests {
             .collect(),
         };
 
-        let mut unreg_team = TeamInfo::default();
-        unreg_team.owner = "guest".to_string();
-        unreg_team.name = "Guest team".to_string();
-        unreg_team.color = 1;
-        unreg_team.hedgehogs_number = 4;
+        let unreg_team = TeamInfo {
+            owner: "guest".to_string(),
+            name: "Guest team".to_string(),
+            color: 1,
+            hedgehogs_number: 4,
+            ..Default::default()
+        };
 
         let replay = Replay {
             config,

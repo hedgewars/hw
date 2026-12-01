@@ -27,7 +27,11 @@ pub fn load_ghost_points(location: &str) -> Vec<(i16, i16)> {
                 .split(',')
                 .filter_map(|s| s.trim().parse::<i32>().ok().map(|v| v as i16))
                 .collect();
-            nums.chunks_exact(2).map(|c| (c[0], c[1])).collect()
+            nums.as_chunks::<2>()
+                .0
+                .iter()
+                .map(|&[x, y]| (x, y))
+                .collect()
         }
         Err(_) => Vec::new(),
     }

@@ -898,7 +898,7 @@ mod tests {
 
     fn reply2string(r: HwServerMessage) -> String {
         match r {
-            ChatMsg { msg: p, .. } => String::from(p),
+            ChatMsg { msg: p, .. } => p,
             _ => panic!("expected a ChatMsg"),
         }
     }

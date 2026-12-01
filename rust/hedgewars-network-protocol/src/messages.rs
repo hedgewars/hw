@@ -384,7 +384,7 @@ impl HwProtocolMessage {
 }
 
 fn construct_message(header: &[&str], msg: &[String]) -> String {
-    let mut v: Vec<_> = header.iter().cloned().collect();
+    let mut v: Vec<_> = header.to_vec();
     v.extend(msg.iter().map(|s| &s[..]));
     v.push("\n");
     v.join("\n")
@@ -408,42 +408,42 @@ impl HwServerMessage {
             AdminAccess => msg!["ADMIN_ACCESS"],
             LogonPassed => msg!["LOGONPASSED"],
             LobbyLeft(nick, msg) => msg!["LOBBY:LEFT", nick, msg],
-            LobbyJoined(nicks) => construct_message(&["LOBBY:JOINED"], &nicks),
-            ClientFlags(flags, nicks) => construct_message(&["CLIENT_FLAGS", flags], &nicks),
-            Rooms(info) => construct_message(&["ROOMS"], &info),
-            RoomAdd(info) => construct_message(&["ROOM", "ADD"], &info),
-            RoomJoined(nicks) => construct_message(&["JOINED"], &nicks),
+            LobbyJoined(nicks) => construct_message(&["LOBBY:JOINED"], nicks),
+            ClientFlags(flags, nicks) => construct_message(&["CLIENT_FLAGS", flags], nicks),
+            Rooms(info) => construct_message(&["ROOMS"], info),
+            RoomAdd(info) => construct_message(&["ROOM", "ADD"], info),
+            RoomJoined(nicks) => construct_message(&["JOINED"], nicks),
             RoomLeft(nick, msg) => msg!["LEFT", nick, msg],
             RoomRemove(name) => msg!["ROOM", "DEL", name],
             RoomAbandoned(name) => msg!["ROOMABANDONED", name],
-            RoomUpdated(name, info) => construct_message(&["ROOM", "UPD", name], &info),
+            RoomUpdated(name, info) => construct_message(&["ROOM", "UPD", name], info),
             RoomControlAccess(enabled) => {
                 msg!["ROOM_CONTROL_ACCESS", if *enabled { "1" } else { "0" }]
             }
             Joining(name) => msg!["JOINING", name],
-            TeamAdd(info) => construct_message(&["ADD_TEAM"], &info),
+            TeamAdd(info) => construct_message(&["ADD_TEAM"], info),
             TeamRemove(name) => msg!["REMOVE_TEAM", name],
             TeamAccepted(name) => msg!["TEAM_ACCEPTED", name],
             TeamColor(name, color) => msg!["TEAM_COLOR", name, color],
             HedgehogsNumber(name, number) => msg!["HH_NUM", name, number],
-            ConfigEntry(name, values) => construct_message(&["CFG", name], &values),
+            ConfigEntry(name, values) => construct_message(&["CFG", name], values),
             Kicked => msg!["KICKED"],
             RunGame => msg!["RUN_GAME"],
-            ForwardEngineMessage(em) => construct_message(&["EM"], &em),
+            ForwardEngineMessage(em) => construct_message(&["EM"], em),
             RoundFinished => msg!["ROUND_FINISHED"],
             ChatMsg { nick, msg } => msg!["CHAT", nick, msg],
-            Info(info) => construct_message(&["INFO"], &info),
+            Info(info) => construct_message(&["INFO"], info),
             ServerMessage(msg) => msg!["SERVER_MESSAGE", msg],
-            ServerVars(vars) => construct_message(&["SERVER_VARS"], &vars),
+            ServerVars(vars) => construct_message(&["SERVER_VARS"], vars),
             BanList(entries) => construct_message(&["BANLIST"], entries),
             Notice(msg) => msg!["NOTICE", msg],
             Warning(msg) => msg!["WARNING", msg],
             Error(msg) => msg!["ERROR", msg],
             ReplayStart => msg!["REPLAY_START"],
-            Replay(em) => construct_message(&["REPLAY"], &em),
+            Replay(em) => construct_message(&["REPLAY"], em),
 
             LegacyReady(is_ready, nicks) => {
-                construct_message(&[if *is_ready { "READY" } else { "NOT_READY" }], &nicks)
+                construct_message(&[if *is_ready { "READY" } else { "NOT_READY" }], nicks)
             }
         }
     }

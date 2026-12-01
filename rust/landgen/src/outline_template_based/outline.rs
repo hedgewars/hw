@@ -116,8 +116,8 @@ impl OutlinePoints {
                 let diff_point = ray.start - intersection_point;
                 let t = ray.direction.dot(diff_point);
 
-                if diff_point.max_norm() >= std::i16::MAX as i32 {
-                    Some((t, std::i32::MAX as u32))
+                if diff_point.max_norm() >= i16::MAX as i32 {
+                    Some((t, i32::MAX as u32))
                 } else {
                     let d = diff_point.integral_norm();
 

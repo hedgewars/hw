@@ -150,6 +150,12 @@ impl RoomConfig {
     }
 }
 
+impl Default for RoomConfig {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[derive(PartialEq, Eq, Clone, Debug)]
 pub enum VoteType {
     Kick(String),

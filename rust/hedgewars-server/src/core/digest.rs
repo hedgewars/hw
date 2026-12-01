@@ -41,14 +41,12 @@ impl PartialEq<&str> for Sha1Digest {
 
             other
                 .as_bytes()
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .zip(&self.0)
-                .all(|(chars, byte)| {
-                    if let [hi, lo] = chars {
-                        convert(*lo) == byte & 0x0f && convert(*hi) == (byte & 0xf0) >> 4
-                    } else {
-                        unreachable!()
-                    }
+                .all(|([hi, lo], byte)| {
+                    convert(*lo) == byte & 0x0f && convert(*hi) == (byte & 0xf0) >> 4
                 })
         }
     }

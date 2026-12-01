@@ -28,7 +28,7 @@ use crate::{
     types::{GameCfg, HedgehogInfo, ServerVar, TeamInfo, VoteType},
 };
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Default)]
 pub struct HwProtocolError {}
 
 impl HwProtocolError {
@@ -83,7 +83,7 @@ where
 }
 
 fn str_line(input: &[u8]) -> HwResult<'_, &str> {
-    let (i, text) = not_line_ending(<&[u8]>::clone(&input))?;
+    let (i, text) = not_line_ending(input)?;
     if i != input {
         Ok((i, convert_utf8(text)?.1))
     } else {
@@ -97,7 +97,7 @@ fn a_line(input: &[u8]) -> HwResult<'_, String> {
 
 fn cmd_arg(input: &[u8]) -> HwResult<'_, String> {
     let delimiters = b" \n";
-    let (i, str) = take_while(move |c| !delimiters.contains(&c))(<&[u8]>::clone(&input))?;
+    let (i, str) = take_while(move |c| !delimiters.contains(&c))(input)?;
     if i != input {
         Ok((i, convert_utf8(str)?.1.to_string()))
     } else {
@@ -535,7 +535,10 @@ fn complex_message(input: &[u8]) -> HwResult<'_, HwProtocolMessage> {
 }
 
 pub fn malformed_message(input: &[u8]) -> HwResult<'_, Vec<u8>> {
-    map(terminated(take_until(&b"\n\n"[..]), end_of_message), Vec::from)(input)
+    map(
+        terminated(take_until(&b"\n\n"[..]), end_of_message),
+        Vec::from,
+    )(input)
 }
 
 pub fn message(input: &[u8]) -> HwResult<'_, HwProtocolMessage> {
@@ -643,7 +646,9 @@ pub fn server_message(input: &[u8]) -> HwResult<'_, HwServerMessage> {
                 single_arg_message("SERVER_AUTH", a_line, ServerAuth),
                 single_arg_message("ROOM\nDEL", a_line, RoomRemove),
                 single_arg_message("ROOMABANDONED", a_line, RoomAbandoned),
-                single_arg_message("ROOM_CONTROL_ACCESS", u8_line, |n| RoomControlAccess(n != 0)),
+                single_arg_message("ROOM_CONTROL_ACCESS", u8_line, |n| {
+                    RoomControlAccess(n != 0)
+                }),
                 single_arg_message("JOINING", a_line, Joining),
                 single_arg_message("REMOVE_TEAM", a_line, TeamRemove),
                 single_arg_message("TEAM_ACCEPTED", a_line, TeamAccepted),
