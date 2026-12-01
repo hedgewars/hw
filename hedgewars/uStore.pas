@@ -187,11 +187,15 @@ end;
 procedure WriteNames(Font: THWFont);
 var t: LongInt;
     i, maxLevel: LongInt;
-    r: TSDL_Rect;
+    r, cr: TSDL_Rect;
     drY: LongInt;
     texsurf, flagsurf, iconsurf: PSDL_Surface;
     foundBot: boolean;
     year, month, md : word;
+    flagScale: Byte;
+    flagTexScale: GLfloat;
+    flagSurfSize, flagBoxW, flagBoxH, flagW, flagH, flagBorder, cornerSize: LongInt;
+    cornerColor: LongWord;
 begin
 if cOnlyStats then exit;
 r.x:= 0;
@@ -217,20 +221,6 @@ for t:= 0 to Pred(TeamsCount) do
                  OwnerTex:= RenderStringTexLim(ansistring(Owner), Clan^.Color, Font, cTeamHealthWidth)
             else OwnerTex:= RenderStringTex(ansistring(Owner), Clan^.Color, Font);
 
-        r.x:= 0;
-        r.y:= 0;
-        r.w:= 32;
-        r.h:= 32;
-        texsurf:= SDL_CreateRGBSurface(SDL_SWSURFACE, r.w, r.h, 32, RMask, GMask, BMask, AMask);
-        if not checkFails(texsurf <> nil, errmsgCreateSurface, true) then
-            checkFails(SDL_SetColorKey(texsurf, SDL_TRUE, 0) = 0, errmsgTransparentSet, true);
-        if not allOK then exit;
-
-        r.w:= 26;
-        r.h:= 19;
-
-        DrawRoundRect(@r, cWhiteColor, cNearBlackColor, texsurf, true);
-
         // overwrite flag for cpu teams and keep players from using it
         foundBot:= false;
         maxLevel:= -1;
@@ -255,31 +245,83 @@ for t:= 0 to Pred(TeamsCount) do
         else if (Flag = 'cpu') or (Flag = 'cpu_plain') then
                 Flag:= 'hedgewars';
 
-        flagsurf:= LoadDataImageAltFile(ptFlags, Flag, 'hedgewars', ifNone);
+        flagScale:= 1;
+        flagsurf:= LoadDataImageHiDpi(ptFlags, ptNone, Flag, ifNone, true, flagScale);
+        if (flagsurf = nil) and (Flag <> 'hedgewars') then
+            flagsurf:= LoadDataImageHiDpi(ptFlags, ptNone, 'hedgewars', ifNone, true, flagScale);
+
+        if cDpiScale > flagScale then
+            flagTexScale:= cDpiScale
+        else
+            flagTexScale:= flagScale;
+
+        flagBorder:= max(2, round(cFontBorder * flagTexScale));
+        flagSurfSize:= max(32, round(32 * flagTexScale));
+        flagBoxW:= max(26, round(26 * flagTexScale));
+        flagBoxH:= max(19, round(19 * flagTexScale));
+        flagW:= flagBoxW - flagBorder * 2;
+        flagH:= flagBoxH - flagBorder * 2;
+
+        texsurf:= SDL_CreateRGBSurface(SDL_SWSURFACE, flagSurfSize, flagSurfSize, 32, RMask, GMask, BMask, AMask);
+        if not checkFails(texsurf <> nil, errmsgCreateSurface, true) then
+            checkFails(SDL_SetColorKey(texsurf, SDL_TRUE, 0) = 0, errmsgTransparentSet, true);
+        if not allOK then exit;
+
+        r.x:= 0;
+        r.y:= 0;
+        r.w:= flagBoxW;
+        r.h:= flagBoxH;
+        DrawRoundRectScaled(@r, cWhiteColor, cNearBlackColor, texsurf, true, flagBorder);
+
         if not checkFails(flagsurf <> nil, 'Failed to load flag "' + Flag + '" as well as the default flag', true) then
         begin
+            copyToXYScaled(flagsurf, texsurf, flagBorder, flagBorder, flagW, flagH);
             case maxLevel of
-                1: copyToXY(SpritesData[sprBotlevels].Surface, flagsurf, 0, 0);
-                2: copyToXYFromRect(SpritesData[sprBotlevels].Surface, flagsurf, 5, 2, 17, 13, 5, 2);
-                3: copyToXYFromRect(SpritesData[sprBotlevels].Surface, flagsurf, 9, 5, 13, 10, 9, 5);
-                4: copyToXYFromRect(SpritesData[sprBotlevels].Surface, flagsurf, 13, 9, 9, 6, 13, 9);
-                5: copyToXYFromRect(SpritesData[sprBotlevels].Surface, flagsurf, 17, 11, 5, 4, 17, 11)
+                1: copyToXYFromRectScaled(SpritesData[sprBotlevels].Surface, texsurf,
+                        0, 0, SpritesData[sprBotlevels].Surface^.w, SpritesData[sprBotlevels].Surface^.h,
+                        flagBorder, flagBorder, flagW, flagH);
+                2: copyToXYFromRectScaled(SpritesData[sprBotlevels].Surface, texsurf,
+                        5, 2, 17, 13,
+                        flagBorder + round(5 * flagTexScale), flagBorder + round(2 * flagTexScale),
+                        round(17 * flagTexScale), round(13 * flagTexScale));
+                3: copyToXYFromRectScaled(SpritesData[sprBotlevels].Surface, texsurf,
+                        9, 5, 13, 10,
+                        flagBorder + round(9 * flagTexScale), flagBorder + round(5 * flagTexScale),
+                        round(13 * flagTexScale), round(10 * flagTexScale));
+                4: copyToXYFromRectScaled(SpritesData[sprBotlevels].Surface, texsurf,
+                        13, 9, 9, 6,
+                        flagBorder + round(13 * flagTexScale), flagBorder + round(9 * flagTexScale),
+                        round(9 * flagTexScale), round(6 * flagTexScale));
+                5: copyToXYFromRectScaled(SpritesData[sprBotlevels].Surface, texsurf,
+                        17, 11, 5, 4,
+                        flagBorder + round(17 * flagTexScale), flagBorder + round(11 * flagTexScale),
+                        round(5 * flagTexScale), round(4 * flagTexScale));
                 end;
 
-            copyToXY(flagsurf, texsurf, 2, 2);
             SDL_FreeSurface(flagsurf);
             flagsurf:= nil;
         end;
 
-        // restore black border pixels inside the flag
-        PLongwordArray(texsurf^.pixels)^[32 * 2 +  2]:= cNearBlackColor;
-        PLongwordArray(texsurf^.pixels)^[32 * 2 + 23]:= cNearBlackColor;
-        PLongwordArray(texsurf^.pixels)^[32 * 16 +  2]:= cNearBlackColor;
-        PLongwordArray(texsurf^.pixels)^[32 * 16 + 23]:= cNearBlackColor;
-
+        // restore black border pixels inside the rounded corners of the flag
+        cornerSize:= max(1, flagBorder div 2);
+        cornerColor:= SDL_MapRGB(texsurf^.format, cNearBlackColor shr 16, cNearBlackColor shr 8, cNearBlackColor and $FF);
+        cr.w:= cornerSize;
+        cr.h:= cornerSize;
+        cr.x:= flagBorder;
+        cr.y:= flagBorder;
+        SDL_FillRect(texsurf, @cr, cornerColor);
+        cr.x:= flagBorder + flagW - cornerSize;
+        cr.y:= flagBorder;
+        SDL_FillRect(texsurf, @cr, cornerColor);
+        cr.x:= flagBorder;
+        cr.y:= flagBorder + flagH - cornerSize;
+        SDL_FillRect(texsurf, @cr, cornerColor);
+        cr.x:= flagBorder + flagW - cornerSize;
+        cr.y:= flagBorder + flagH - cornerSize;
+        SDL_FillRect(texsurf, @cr, cornerColor);
 
         FreeAndNilTexture(FlagTex);
-        FlagTex:= Surface2Tex(texsurf, false);
+        FlagTex:= Surface2TexScaled(texsurf, true, flagTexScale);
         SDL_FreeSurface(texsurf);
         texsurf:= nil;
 
@@ -290,7 +332,7 @@ for t:= 0 to Pred(TeamsCount) do
         FreeAndNilTexture(LuaTeamValueTex);
         LuaTeamValueTex := RenderStringTex(LuaTeamValue, Clan^.Color, fnt16);
 
-        dec(drY, r.h + 2);
+        dec(drY, 19 + 2);
         DrawHealthY:= drY;
         for i:= 0 to cMaxHHIndex do
             with Hedgehogs[i] do

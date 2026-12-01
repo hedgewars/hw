@@ -366,9 +366,11 @@ QString HWNamegen::getRandomFlag(bool withDLC) {
                      QStringList("*.png"), withDLC)
           .replaceInStrings(QRegularExpression(QStringLiteral("\\.png$")),
                             QLatin1String("")));
-  // remove internal flags
-  Flags.removeAll("cpu");
-  Flags.removeAll("cpu_plain");
+  // remove internal flags and @2x HiDPI variants
+  Flags.removeIf([](const QString &f) {
+    return f == QLatin1String("cpu") || f == QLatin1String("cpu_plain") ||
+           f.endsWith(QLatin1String("@2x"));
+  });
 
   if (Flags.size() == 0) {
     // TODO do some serious error handling
