@@ -1,4 +1,4 @@
-file(GLOB FlagTemplates *.png)
+file(GLOB FlagTemplates CONFIGURE_DEPENDS *.png)
 
 install(FILES
     ${FlagTemplates}
