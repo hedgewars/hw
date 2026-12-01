@@ -72,6 +72,8 @@ class GameUIConfig : public QSettings {
   bool isFrontendEffects() const;
   bool isFrontendFullscreen() const;
   quint16 zoom();
+  int dpiScale() const;
+  int effectiveDpiScale() const;
   bool isHolidaySillinessEnabled() const;
   int quickGameExperience() const;
   void setQuickGameExperience(int exp);

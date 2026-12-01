@@ -2390,6 +2390,10 @@ QString HWForm::getDemoArguments() {
                  (config->zoom() == 100 ? QLatin1String("")
                                         : QStringLiteral(" --zoom ") +
                                               QString::number(config->zoom())) +
+                 (config->effectiveDpiScale() <= 0
+                      ? QLatin1String("")
+                      : QStringLiteral(" --dpi-scale ") +
+                            QString::number(config->effectiveDpiScale())) +
                  QStringLiteral(" --volume ") +
                  QString::number(config->volume()) +
                  (config->isMusicEnabled() ? "" : " --nomusic") +

@@ -104,6 +104,18 @@ void GameUIConfig::reloadValues(void) {
 
   Form->ui.pageOptions->SLQuality->setValue(value("video/quality", 5).toUInt());
   Form->ui.pageOptions->SLZoom->setValue(value("video/zoom", 100).toUInt());
+  {
+    int dpiScaleVal = value("video/dpiScale", 0).toInt();
+    int dpiScaleIdx = Form->ui.pageOptions->CBDpiScale->findData(dpiScaleVal);
+    if (dpiScaleIdx < 0 && dpiScaleVal >= 50 && dpiScaleVal <= 400) {
+      Form->ui.pageOptions->CBDpiScale->addItem(
+          QStringLiteral("%1%").arg(dpiScaleVal), dpiScaleVal);
+      dpiScaleIdx = Form->ui.pageOptions->CBDpiScale->count() - 1;
+    }
+    Form->ui.pageOptions->CBDpiScale->setCurrentIndex(dpiScaleIdx >= 0
+                                                          ? dpiScaleIdx
+                                                          : 0);
+  }
   Form->ui.pageOptions->CBStereoMode->setCurrentIndex(
       value("video/stereo", 0).toUInt());
   Form->ui.pageOptions->CBFrontendEffects->setChecked(
@@ -294,6 +306,7 @@ void GameUIConfig::SaveOptions() {
   setValue(QStringLiteral("video/quality"),
            Form->ui.pageOptions->SLQuality->value());
   setValue(QStringLiteral("video/zoom"), Form->ui.pageOptions->SLZoom->value());
+  setValue(QStringLiteral("video/dpiScale"), dpiScale());
   setValue(QStringLiteral("video/stereo"), stereoMode());
 
   setValue(QStringLiteral("frontend/effects"), isFrontendEffects());
@@ -509,6 +522,22 @@ bool GameUIConfig::isFrontendFullscreen() const {
 }
 
 quint16 GameUIConfig::zoom() { return Form->ui.pageOptions->SLZoom->value(); }
+
+int GameUIConfig::dpiScale() const {
+  return Form->ui.pageOptions->CBDpiScale->currentData().toInt();
+}
+
+int GameUIConfig::effectiveDpiScale() const {
+  int configured = dpiScale();
+  if (configured > 0) return configured;
+  // On X11, SDL2 does not expose a backing scale factor (drawable == window),
+  // so forward Qt's desktop scale factor when HiDPI scaling is active.
+  if (qGuiApp && qGuiApp->platformName() == QLatin1String("xcb") && Form) {
+    qreal dpr = Form->devicePixelRatioF();
+    if (dpr > 1.05) return qRound(dpr * 100.0);
+  }
+  return 0;
+}
 
 bool GameUIConfig::isHolidaySillinessEnabled() const {
   return value("misc/holidaySilliness", true).toBool();

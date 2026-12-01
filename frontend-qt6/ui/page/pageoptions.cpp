@@ -344,11 +344,32 @@ QLayout *PageOptions::bodyLayoutDefinition() {
       SLZoom->setMinimum(50);
       groupGame->layout()->addWidget(SLZoom, 4, 1, Qt::AlignLeft);
 
+      // UI Scale (HiDPI)
+      QLabel *lblDpiScale = new QLabel(groupGame);
+      lblDpiScale->setText(QLabel::tr("UI Scale"));
+      lblDpiScale->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+      groupGame->layout()->addWidget(lblDpiScale, 5, 0);
+
+      CBDpiScale = new QComboBox(groupGame);
+      CBDpiScale->setWhatsThis(QComboBox::tr(
+          "Override automatic HiDPI scaling for the game engine."));
+      CBDpiScale->addItem(QComboBox::tr("Auto"), 0);
+      CBDpiScale->addItem(QStringLiteral("100%"), 100);
+      CBDpiScale->addItem(QStringLiteral("125%"), 125);
+      CBDpiScale->addItem(QStringLiteral("150%"), 150);
+      CBDpiScale->addItem(QStringLiteral("175%"), 175);
+      CBDpiScale->addItem(QStringLiteral("200%"), 200);
+      CBDpiScale->addItem(QStringLiteral("250%"), 250);
+      CBDpiScale->addItem(QStringLiteral("300%"), 300);
+      CBDpiScale->addItem(QStringLiteral("400%"), 400);
+      CBDpiScale->setFixedWidth(CBResolution->width());
+      groupGame->layout()->addWidget(CBDpiScale, 5, 1);
+
       // Stereo spacing
 
       QLabel *lblStereo = new QLabel(groupGame);
       lblStereo->setText(QLabel::tr("Stereoscopy"));
-      groupGame->layout()->addWidget(lblStereo, 5, 0);
+      groupGame->layout()->addWidget(lblStereo, 6, 0);
 
       CBStereoMode = new QComboBox(groupGame);
       CBStereoMode->setWhatsThis(
@@ -371,16 +392,16 @@ QLayout *PageOptions::bodyLayoutDefinition() {
       CBStereoMode->addItem(QComboBox::tr("Side-by-side"));
       CBStereoMode->addItem(QComboBox::tr("Top-Bottom"));
       CBStereoMode->setFixedWidth(CBResolution->width());
-      groupGame->layout()->addWidget(CBStereoMode, 5, 1);
+      groupGame->layout()->addWidget(CBStereoMode, 6, 1);
 
       // Divider
 
-      groupGame->addDivider();  // row 6
+      groupGame->addDivider();  // row 7
 
       // FPS limit
 
       QHBoxLayout *fpsLayout = new QHBoxLayout();
-      groupGame->layout()->addLayout(fpsLayout, 7, 0, 1, 2);
+      groupGame->layout()->addLayout(fpsLayout, 8, 0, 1, 2);
       QLabel *maxfps = new QLabel(groupGame);
       maxfps->setText(QLabel::tr("FPS limit"));
       fpsLayout->addWidget(maxfps);
@@ -397,44 +418,44 @@ QLayout *PageOptions::bodyLayoutDefinition() {
 
       // Divider
 
-      groupGame->addDivider();  // row 8
+      groupGame->addDivider();  // row 9
 
       // Alternative damage show
 
       CBAltDamage = new QCheckBox(groupGame);
       CBAltDamage->setText(QCheckBox::tr("Alternative damage show"));
-      groupGame->layout()->addWidget(CBAltDamage, 9, 0, 1, 2);
+      groupGame->layout()->addWidget(CBAltDamage, 10, 0, 1, 2);
 
       // Show ammo menu tooltips
 
       WeaponTooltip = new QCheckBox(groupGame);
       WeaponTooltip->setText(QCheckBox::tr("Show ammo menu tooltips"));
-      groupGame->layout()->addWidget(WeaponTooltip, 10, 0, 1, 2);
+      groupGame->layout()->addWidget(WeaponTooltip, 11, 0, 1, 2);
 
       // Chat size adjustment
       QLabel *labelChatSize = new QLabel(groupGame);
       labelChatSize->setText(QLabel::tr("Chat size (%)"));
       labelChatSize->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-      groupGame->layout()->addWidget(labelChatSize, 11, 0);
+      groupGame->layout()->addWidget(labelChatSize, 12, 0);
 
       sbChatSize = new QSpinBox(groupGame);
       sbChatSize->setSingleStep(5);
       sbChatSize->setMinimum(80);
       sbChatSize->setMaximum(400);
       sbChatSize->setValue(100);
-      groupGame->layout()->addWidget(sbChatSize, 11, 1, Qt::AlignLeft);
+      groupGame->layout()->addWidget(sbChatSize, 12, 1, Qt::AlignLeft);
 
-      groupGame->addDivider();  // row 12
+      groupGame->addDivider();  // row 13
 
       lblTags = new QLabel(groupGame);
       lblTags->setText(
           QLabel::tr("Displayed tags above hogs and translucent tags"));
-      groupGame->layout()->addWidget(lblTags, 13, 0, 1, 2);
+      groupGame->layout()->addWidget(lblTags, 14, 0, 1, 2);
 
       tagsContainer = new QWidget();
       QHBoxLayout *tagsLayout = new QHBoxLayout(tagsContainer);
       tagsLayout->setSpacing(0);
-      groupGame->layout()->addWidget(tagsContainer, 14, 0, 1, 2);
+      groupGame->layout()->addWidget(tagsContainer, 15, 0, 1, 2);
 
       CBTeamTag = new QCheckBox(groupGame);
       CBTeamTag->setText(QCheckBox::tr("Team"));

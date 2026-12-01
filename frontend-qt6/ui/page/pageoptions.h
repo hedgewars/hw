@@ -109,6 +109,7 @@ class PageOptions : public AbstractPage {
   QLineEdit *editNetPassword;
   QSlider *SLQuality;
   QSpinBox *SLZoom;
+  QComboBox *CBDpiScale;
   QCheckBox *CBFrontendEffects;
   QComboBox *cbProxyType;
   QSpinBox *sbProxyPort;

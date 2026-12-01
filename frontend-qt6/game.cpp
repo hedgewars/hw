@@ -632,6 +632,11 @@ QStringList HWGame::getArguments() {
     arguments << QStringLiteral("--zoom");
     arguments << QString::number(config->zoom());
   }
+  int engineDpiScale = config->effectiveDpiScale();
+  if (engineDpiScale > 0) {
+    arguments << QStringLiteral("--dpi-scale");
+    arguments << QString::number(engineDpiScale);
+  }
   arguments << QStringLiteral("--raw-quality");
   arguments << QString::number(config->translateQuality());
   arguments << QStringLiteral("--stereo");
