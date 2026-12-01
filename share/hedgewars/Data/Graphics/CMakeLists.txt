@@ -7,7 +7,6 @@ add_subdirectory(SuddenDeath)
 add_subdirectory(Missions)
 
 file(GLOB BaseSprites *.png)
-list(REMOVE_ITEM BaseSprites *@2x.png)
 
 install(FILES
     ${BaseSprites}

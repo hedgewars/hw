@@ -41,6 +41,8 @@ function  LoadImage(const filename: shortstring; imageFlags: LongInt): PSDL_Surf
 function  LoadDataImage(const path: TPathType; const filename: shortstring; imageFlags: LongInt): PSDL_Surface;
 // like LoadDataImage but uses altPath as fallback-path if file not found/loadable in path
 function  LoadDataImageAltPath(const path, altPath: TPathType; const filename: shortstring; imageFlags: LongInt): PSDL_Surface;
+// like LoadDataImageAltPath, trying @2x variant first when HiDPI scaling is active
+function  LoadDataImageHiDpi(const path, altPath: TPathType; const filename: shortstring; imageFlags: LongInt; allowHiDpi: boolean; var loadedScale: Byte): PSDL_Surface;
 // like LoadDataImage but uses altFile as fallback-filename if file cannot be loaded
 function  LoadDataImageAltFile(const path: TPathType; const filename, altFile: shortstring; imageFlags: LongInt): PSDL_Surface;
 
@@ -81,6 +83,7 @@ var
 
     prevHat: shortstring;
     tmpHatSurf: PSDL_Surface;
+    SpriteScale: array[TSprite] of Byte;
 
 const
     cHHFileName = 'Hedgehog';
@@ -139,10 +142,12 @@ end;
 
 procedure MakeCrossHairs;
 var tmpsurf: PSDL_Surface;
+    sprScale: Byte;
 begin
-    tmpsurf:= LoadDataImage(ptGraphics, cCHFileName, ifAlpha or ifCritical);
+    sprScale:= 1;
+    tmpsurf:= LoadDataImageHiDpi(ptGraphics, ptNone, cCHFileName, ifAlpha or ifCritical, true, sprScale);
 
-    CrosshairTexture:= Surface2Tex(tmpsurf, false);
+    CrosshairTexture:= Surface2TexScaled(tmpsurf, false, sprScale);
 
     SDL_FreeSurface(tmpsurf)
 end;
@@ -422,6 +427,7 @@ var ii: TSprite;
     ai: TAmmoType;
     tmpsurf, tmpoverlay: PSDL_Surface;
     i, imflags: LongInt;
+    sprScale: Byte;
     keyConfirm, keyQuit: shortstring;
 begin
 AddFileLog('StoreLoad()');
@@ -456,7 +462,10 @@ for ii:= Low(TSprite) to High(TSprite) do
             then
             begin
             if reload then
-                tmpsurf:= Surface
+                begin
+                tmpsurf:= Surface;
+                sprScale:= SpriteScale[ii];
+                end
             else
                 begin
                 imflags := (ifAlpha or ifColorKey);
@@ -465,35 +474,37 @@ for ii:= Low(TSprite) to High(TSprite) do
                 if critical then 
                     imflags := (imflags or ifCritical);
 
-                // load the image
+                // load the image (never load @2x for checksummed or CPU-retained surfaces)
+                sprScale:= 1;
                 if checkSum then
                     tmpsurf := LoadDataImageAltPath(Path, AltPath, FileName, imflags or ifDigestAlpha)
                 else
-                    tmpsurf := LoadDataImageAltPath(Path, AltPath, FileName, imflags);
+                    tmpsurf := LoadDataImageHiDpi(Path, AltPath, FileName, imflags, (not saveSurf), sprScale);
+                SpriteScale[ii]:= sprScale;
                 end;
 
             if tmpsurf <> nil then
                 begin
                 if getImageDimensions then
                     begin
-                    imageWidth:= tmpsurf^.w;
-                    imageHeight:= tmpsurf^.h
+                    imageWidth:= tmpsurf^.w div sprScale;
+                    imageHeight:= tmpsurf^.h div sprScale
                     end;
                 if getDimensions then
                     if Height = -1 then //BlueWater
                         begin
-                        Width:= tmpsurf^.w;
-                        Height:= tmpsurf^.h div watFrames;
+                        Width:= tmpsurf^.w div sprScale;
+                        Height:= (tmpsurf^.h div sprScale) div watFrames;
                         end
                     else if Height = -2 then //SDWater
                         begin
-                        Width:= tmpsurf^.w;
-                        Height:= tmpsurf^.h div watSDFrames;
+                        Width:= tmpsurf^.w div sprScale;
+                        Height:= (tmpsurf^.h div sprScale) div watSDFrames;
                         end
                     else
                         begin
-                        Width:= tmpsurf^.w;
-                        Height:= tmpsurf^.h
+                        Width:= tmpsurf^.w div sprScale;
+                        Height:= tmpsurf^.h div sprScale
                         end;
                 if (ii in [sprAMAmmos, sprAMAmmosBW]) then
                     begin
@@ -524,12 +535,12 @@ for ii:= Low(TSprite) to High(TSprite) do
                     end;
                 if (ii in [sprSky, sprSkyL, sprSkyR, sprHorizont, sprHorizontL, sprHorizontR]) then
                     begin
-                    Texture:= Surface2Tex(tmpsurf, true);
+                    Texture:= Surface2TexScaled(tmpsurf, true, sprScale);
                     Texture^.Scale:= 2
                     end
                 else
                     begin
-                    Texture:= Surface2Tex(tmpsurf, false);
+                    Texture:= Surface2TexScaled(tmpsurf, false, sprScale);
                     // HACK: We should include some sprite attribute to define the texture wrap directions
                     if ((ii = sprWater) or (ii = sprSDWater)) and ((cReducedQuality and (rq2DWater or rqClampLess)) = 0) then
                         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -559,9 +570,10 @@ if (not cOnlyStats) and allOK then
     if not reload then
         AddProgress;
 
-    tmpsurf:= LoadDataImage(ptGraphics, cHHFileName, ifAlpha or ifCritical or ifColorKey);
+    sprScale:= 1;
+    tmpsurf:= LoadDataImageHiDpi(ptGraphics, ptNone, cHHFileName, ifAlpha or ifCritical or ifColorKey, true, sprScale);
 
-    HHTexture:= Surface2Tex(tmpsurf, false);
+    HHTexture:= Surface2TexScaled(tmpsurf, false, sprScale);
     SDL_FreeSurface(tmpsurf);
 
     InitHealth;
@@ -878,6 +890,42 @@ begin
     LoadDataImageAltPath:= tmpsurf;
 end;
 
+function LoadDataImageHiDpi(const path, altPath: TPathType; const filename: shortstring; imageFlags: LongInt; allowHiDpi: boolean; var loadedScale: Byte): PSDL_Surface;
+var tmpsurf: PSDL_Surface;
+    nonCritFlags: LongInt;
+begin
+    loadedScale:= 1;
+    if (not allowHiDpi) or (cDpiScale <= 1.0) then
+        exit(LoadDataImageAltPath(path, altPath, filename, imageFlags));
+
+    nonCritFlags:= imageFlags and (not ifCritical);
+
+    // Check primary path first: prefer @2x, then 1x (so a theme's 1x override is not shadowed by altPath @2x)
+    tmpsurf:= LoadDataImage(path, filename + '@2x', nonCritFlags);
+    if tmpsurf <> nil then
+        begin
+        loadedScale:= 2;
+        exit(tmpsurf);
+        end;
+
+    if altPath = ptNone then
+        exit(LoadDataImage(path, filename, imageFlags));
+
+    tmpsurf:= LoadDataImage(path, filename, nonCritFlags);
+    if tmpsurf <> nil then
+        exit(tmpsurf);
+
+    // Fallback to altPath: prefer @2x, then 1x
+    tmpsurf:= LoadDataImage(altPath, filename + '@2x', nonCritFlags);
+    if tmpsurf <> nil then
+        begin
+        loadedScale:= 2;
+        exit(tmpsurf);
+        end;
+
+    LoadDataImageHiDpi:= LoadDataImage(altPath, filename, imageFlags);
+end;
+
 function LoadDataImageAltFile(const path: TPathType; const filename, altFile: shortstring; imageFlags: LongInt): PSDL_Surface;
 var tmpsurf: PSDL_Surface;
 begin
@@ -1132,19 +1180,21 @@ end;
 procedure AddProgress;
 var r: TSDL_Rect;
     texsurf: PSDL_Surface;
+    sprScale: Byte;
 begin
     if cOnlyStats then exit;
     if Step = 0 then
     begin
         WriteToConsole(msgLoading + 'progress sprite: ');
-        texsurf:= LoadDataImage(ptGraphics, 'Progress', ifCritical or ifColorKey);
+        sprScale:= 1;
+        texsurf:= LoadDataImageHiDpi(ptGraphics, ptNone, 'Progress', ifCritical or ifColorKey, true, sprScale);
 
-        ProgrTex:= Surface2Tex(texsurf, false);
+        ProgrTex:= Surface2TexScaled(texsurf, false, sprScale);
 
         LoadingText:= RenderStringTex(trmsg[sidLoading], $FFF39EE8, fntBig);
 
-        squaresize:= texsurf^.w shr 1;
-        numsquares:= texsurf^.h div squaresize;
+        squaresize:= (texsurf^.w div sprScale) shr 1;
+        numsquares:= (texsurf^.h div sprScale) div squaresize;
         SDL_FreeSurface(texsurf);
 
         {$IFNDEF PAS2C}
@@ -1601,9 +1651,13 @@ end;
 
 procedure initModule;
 var ai: TAmmoType;
+    ii: TSprite;
     i: LongInt;
 begin
     RegisterVariable('fullscr', @chFullScr, true);
+
+    for ii:= Low(TSprite) to High(TSprite) do
+        SpriteScale[ii]:= 1;
 
     cScaleFactor:= 2.0;
     updateViewLimits();
