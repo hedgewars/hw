@@ -75,8 +75,8 @@ TeamShowWidget::TeamShowWidget(const HWTeam& team, bool isPlaying,
     mainLayout.addWidget(colorWidget);
 
     phhoger = new CHedgehogerWidget(
-        QImage(QStringLiteral(":/res/hh25x25.png")),
-        QImage(QStringLiteral(":/res/hh25x25grey.png")), this);
+        QPixmap(QStringLiteral(":/res/hh24x24.png")).toImage(),
+        QPixmap(QStringLiteral(":/res/hh24x24grey.png")).toImage(), this);
     connect(phhoger, &CHedgehogerWidget::hedgehogsNumChanged, this,
             &TeamShowWidget::hhNumChanged);
     phhoger->setHHNum(team.numHedgehogs());

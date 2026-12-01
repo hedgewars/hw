@@ -9,8 +9,10 @@
         <file>res/css/april1.css</file>
         <file>res/css/easter.css</file>
         <file>res/css/birthday.css</file>
-        <file>res/hh25x25.png</file>
-        <file>res/hh25x25grey.png</file>
+        <file>res/hh24x24.png</file>
+        <file>res/hh24x24@2x.png</file>
+        <file>res/hh24x24grey.png</file>
+        <file>res/hh24x24grey@2x.png</file>
         <file>res/ammopic.png</file>
         <file>res/ammopicgrey.png</file>
         <file>res/ammopicbox.png</file>
@@ -116,6 +118,7 @@
         <file>res/sort_down.png</file>
         <file>res/PlaySound.png</file>
         <file>res/hh_small.png</file>
+        <file>res/hh_small@2x.png</file>
         <file>res/btnDisabled.png</file>
         <file>res/btnBorder@2x.png</file>
         <file>res/btnSwitchHog@2x.png</file>

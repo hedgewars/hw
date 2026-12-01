@@ -103,13 +103,14 @@ void ItemNum::paintEvent(QPaintEvent* event) {
                         QImage(QStringLiteral(":/res/infinitygrey.png")));
     }
   } else {
+    const QImage& img = enabled ? m_im : m_img;
+    const QSize itemSize = img.deviceIndependentSize().toSize();
+    const int yOffset =
+        (height() > itemSize.height()) ? (height() - itemSize.height()) / 2 : 0;
     for (int i = 0; i < numItems; i++) {
-      QRect target(11 * i, i % 2, 25, 35);
-      if (enabled) {
-        painter.drawImage(target, m_im);
-      } else {
-        painter.drawImage(target, m_img);
-      }
+      QRect target(11 * i, yOffset + (i % 2), itemSize.width(),
+                   itemSize.height());
+      painter.drawImage(target, img);
     }
   }
 }

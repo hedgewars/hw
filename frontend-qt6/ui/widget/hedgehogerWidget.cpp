@@ -82,14 +82,15 @@ void CHedgehogerWidget::paintEvent(QPaintEvent* event) {
   else {
     int width = this->width() - 38;
     QPainter painter(this);
+    const QImage& img = enabled ? m_im : m_img;
+    const QSize itemSize = img.deviceIndependentSize().toSize();
+    const int yOffset =
+        (height() > itemSize.height()) ? (height() - itemSize.height()) / 2 : 0;
 
     for (int i = 0; i < numItems; i++) {
-      QRect target((i * width) / (numItems - 1), i % 2, 25, 35);
-      if (enabled) {
-        painter.drawImage(target, m_im);
-      } else {
-        painter.drawImage(target, m_img);
-      }
+      QRect target((i * width) / (numItems - 1), yOffset + (i % 2),
+                   itemSize.width(), itemSize.height());
+      painter.drawImage(target, img);
     }
   }
 

@@ -144,10 +144,7 @@ HWForm::HWForm(QWidget *parent, const QString &styleSheet)
 
   QIcon *hwIcon = new QIcon();
   hwIcon->addFile(QStringLiteral(":/res/hh_small.png"));
-  // hwIcon->addFile(":/res/hh25x25.png");
-  //  crop-workaround for the fact that hh25x25.png is actually 25x35
-  QPixmap pm(QStringLiteral(":/res/hh25x25.png"));
-  hwIcon->addPixmap(pm.copy(0, (pm.height() - 25) / 2, 25, 25));
+  hwIcon->addFile(QStringLiteral(":/res/hh24x24.png"));
   hwIcon->addFile(QStringLiteral(":/res/teamicon.png"));
   hwIcon->addFile(QStringLiteral(":/res/teamicon2.png"));
 

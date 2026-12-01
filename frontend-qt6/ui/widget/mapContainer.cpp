@@ -424,16 +424,16 @@ void HWMapContainer::addInfoToPreview(const QPixmap &image,
     p.setBrush(QColor(0, 0, 0));
     p.setFont(QFont(QStringLiteral("MS Shell Dlg"), 10));
 
-    p.drawRect(finalImage.rect().width() - hhSmall.rect().width() - 28, 3, 40,
-               20);
+    const QSize hhSize = hhSmall.deviceIndependentSize().toSize();
+    p.drawRect(finalImage.rect().width() - hhSize.width() - 28, 3, 40, 20);
 
     QString text =
         (hhLimit > 0) ? QString::number(hhLimit) : QStringLiteral("?");
-    p.drawText(finalImage.rect().width() - hhSmall.rect().width() - 14 -
+    p.drawText(finalImage.rect().width() - hhSize.width() - 14 -
                    (hhLimit > 9 ? 10 : 0),
                18, text);
-    p.drawPixmap(finalImage.rect().width() - hhSmall.rect().width() - 5, 5,
-                 hhSmall.rect().width(), hhSmall.rect().height(), hhSmall);
+    p.drawPixmap(finalImage.rect().width() - hhSize.width() - 5, 5,
+                 hhSize.width(), hhSize.height(), hhSmall);
   }
 
   // Set the map preview image. Make sure it is always colored the same,
