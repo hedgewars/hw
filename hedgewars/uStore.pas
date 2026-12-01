@@ -180,7 +180,7 @@ begin
     rr.h:= sh - border * 2;
 
     DrawRoundRectScaled(@rr, Color, Color, texsurf, false, border);
-    makeHealthBarTexture:= Surface2TexScaled(texsurf, false, cDpiScale);
+    makeHealthBarTexture:= Surface2TexScaled(texsurf, true, cDpiScale);
     SDL_FreeSurface(texsurf);
 end;
 
@@ -538,12 +538,18 @@ for ii:= Low(TSprite) to High(TSprite) do
                     Texture:= Surface2TexScaled(tmpsurf, true, sprScale);
                     Texture^.Scale:= 2
                     end
-                else
+                else if (ii in [sprWater, sprSDWater]) then
                     begin
                     Texture:= Surface2TexScaled(tmpsurf, false, sprScale);
                     // HACK: We should include some sprite attribute to define the texture wrap directions
-                    if ((ii = sprWater) or (ii = sprSDWater)) and ((cReducedQuality and (rq2DWater or rqClampLess)) = 0) then
+                    if ((cReducedQuality and (rq2DWater or rqClampLess)) = 0) then
                         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+                    end
+                else
+                    begin
+                    // Wind bars scroll across their texture width; clamp all other sprites
+                    // to avoid bilinear wrap-around seams when upscaled (e.g. HiDPI or zoom).
+                    Texture:= Surface2TexScaled(tmpsurf, not (ii in [sprWindL, sprWindR]), sprScale);
                     end;
                 glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_PRIORITY, priority);
 // This should maybe be flagged. It wastes quite a bit of memory.

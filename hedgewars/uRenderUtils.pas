@@ -504,7 +504,7 @@ begin
 
         checkFails(SDL_SetColorKey(finalSurface, SDL_TRUE, 0) = 0, errmsgTransparentSet, false);
 
-        RenderStringTexLim:= Surface2TexScaled(finalSurface, false, cDpiScale);
+        RenderStringTexLim:= Surface2TexScaled(finalSurface, true, cDpiScale);
 
         SDL_FreeSurface(finalSurface);
         end;

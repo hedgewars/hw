@@ -637,7 +637,7 @@ lineRect.w:= scBorder;
 lineRect.h:= scH - scBorder * 2;
 SDL_FillRect(amSurface, @lineRect, borderColor);
 
-GetAmmoMenuTexture:= Surface2TexScaled(amSurface, false, cDpiScale);
+GetAmmoMenuTexture:= Surface2TexScaled(amSurface, true, cDpiScale);
 if amSurface <> nil then SDL_FreeSurface(amSurface);
 end;
 
