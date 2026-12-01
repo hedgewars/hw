@@ -20,11 +20,12 @@
 
 unit uTextures;
 interface
-uses SDLh, uTypes;
+uses SDLh, uTypes, GLunit;
 
 function  NewTexture(width, height: Longword; buf: Pointer): PTexture;
 procedure Surface2GrayScale(surf: PSDL_Surface);
 function  Surface2Tex(surf: PSDL_Surface; enableClamp: boolean): PTexture;
+function  Surface2TexScaled(surf: PSDL_Surface; enableClamp: boolean; scaleFactor: GLfloat): PTexture;
 procedure PrettifySurfaceAlpha(surf: PSDL_Surface; pixels: PLongwordArray);
 procedure PrettifyAlpha2D(height, width: LongWord);
 procedure FreeAndNilTexture(var tex: PTexture);
@@ -33,7 +34,7 @@ procedure initModule;
 procedure freeModule;
 
 implementation
-uses GLunit, uUtils, uVariables, uConsts, uDebug, uConsole, uLandUtils;
+uses uUtils, uVariables, uConsts, uDebug, uConsole, uLandUtils;
 
 var TextureList: PTexture;
 
@@ -210,36 +211,49 @@ begin
 end;
 
 function Surface2Tex(surf: PSDL_Surface; enableClamp: boolean): PTexture;
+begin
+    Surface2Tex:= Surface2TexScaled(surf, enableClamp, 1.0);
+end;
+
+function Surface2TexScaled(surf: PSDL_Surface; enableClamp: boolean; scaleFactor: GLfloat): PTexture;
 var tw, th, x, y: Longword;
     tmpp: pointer;
     fromP4, toP4: PLongWordArray;
 begin
 if cOnlyStats then exit(nil);
-new(Surface2Tex);
-Surface2Tex^.PrevTexture:= nil;
-Surface2Tex^.NextTexture:= nil;
+new(Surface2TexScaled);
+Surface2TexScaled^.PrevTexture:= nil;
+Surface2TexScaled^.NextTexture:= nil;
 if TextureList <> nil then
     begin
-    TextureList^.PrevTexture:= Surface2Tex;
-    Surface2Tex^.NextTexture:= TextureList
+    TextureList^.PrevTexture:= Surface2TexScaled;
+    Surface2TexScaled^.NextTexture:= TextureList
     end;
-TextureList:= Surface2Tex;
+TextureList:= Surface2TexScaled;
 
-Surface2Tex^.Scale:= 1;
-Surface2Tex^.Priority:= 0;
-Surface2Tex^.w:= surf^.w;
-Surface2Tex^.h:= surf^.h;
+Surface2TexScaled^.Scale:= 1;
+Surface2TexScaled^.Priority:= 0;
+if (scaleFactor > 0.0) and (scaleFactor <> 1.0) then
+    begin
+    Surface2TexScaled^.w:= max(1, round(surf^.w / scaleFactor));
+    Surface2TexScaled^.h:= max(1, round(surf^.h / scaleFactor));
+    end
+else
+    begin
+    Surface2TexScaled^.w:= surf^.w;
+    Surface2TexScaled^.h:= surf^.h;
+    end;
 
 if (surf^.format^.BytesPerPixel <> 4) then
     begin
     checkFails(false, 'Surface2Tex failed, expecting 32 bit surface', true);
-    Surface2Tex^.id:= 0;
+    Surface2TexScaled^.id:= 0;
     exit
     end;
 
-glGenTextures(1, @Surface2Tex^.id);
+glGenTextures(1, @Surface2TexScaled^.id);
 
-glBindTexture(GL_TEXTURE_2D, Surface2Tex^.id);
+glBindTexture(GL_TEXTURE_2D, Surface2TexScaled^.id);
 
 if SDL_MustLock(surf) then
     if SDLCheck(SDL_LockSurface(surf) >= 0, 'Lock surface', true) then
@@ -259,8 +273,8 @@ if (not SupportNPOTT) and (not (isPowerOf2(Surf^.w) and isPowerOf2(Surf^.h))) th
     tw:= toPowerOf2(Surf^.w);
     th:= toPowerOf2(Surf^.h);
 
-    Surface2Tex^.rx:= Surf^.w / tw;
-    Surface2Tex^.ry:= Surf^.h / th;
+    Surface2TexScaled^.rx:= Surf^.w / tw;
+    Surface2TexScaled^.ry:= Surf^.h / th;
 
     tmpp:= GetMem(tw * th * surf^.format^.BytesPerPixel);
 
@@ -290,12 +304,12 @@ if (not SupportNPOTT) and (not (isPowerOf2(Surf^.w) and isPowerOf2(Surf^.h))) th
     end
 else
     begin
-    Surface2Tex^.rx:= 1.0;
-    Surface2Tex^.ry:= 1.0;
+    Surface2TexScaled^.rx:= 1.0;
+    Surface2TexScaled^.ry:= 1.0;
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, surf^.w, surf^.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, surf^.pixels);
     end;
 
-ResetVertexArrays(Surface2Tex);
+ResetVertexArrays(Surface2TexScaled);
 
 if SDL_MustLock(surf) then
     SDL_UnlockSurface(surf);

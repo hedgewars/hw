@@ -82,10 +82,10 @@ if (RopePoints.Count > 0) or (not isZero(Gear^.Elasticity)) then
     openglPushMatrix();
     openglTranslatef(WorldDx, WorldDy, 0);
 
-    glLineWidth(3.0 * cScaleFactor);
+    glLineWidth(3.0 * cScaleFactor * cDpiScale);
     glDrawArrays(GL_LINE_STRIP, 0, n);
     Tint(Gear^.Tint);
-    glLineWidth(2.0 * cScaleFactor);
+    glLineWidth(2.0 * cScaleFactor * cDpiScale);
     glDrawArrays(GL_LINE_STRIP, 0, n);
 
     untint;

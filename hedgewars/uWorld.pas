@@ -454,7 +454,10 @@ const BORDERSIZE = 2;
 var x, y, i, t, SlotsNumY, SlotsNumX, AMFrame: LongInt;
     STurns: LongInt;
     amSurface: PSDL_Surface;
-    AMRect: TSDL_Rect;
+    AMRect, scRect, lineRect: TSDL_Rect;
+    scW, scH, scBorder, scLine, scIconW, scIconH, scTurnsW, scTurnsH, scCornerW, scCornerH: LongInt;
+    scSlotX, scSlotY, scSlotW, scSlotH: LongInt;
+    borderColor: LongWord;
 {$IFDEF USE_AM_NUMCOLUMN}
     tmpsurf: PSDL_Surface;
     usesDefaultSlotKeys: boolean;
@@ -483,14 +486,30 @@ begin
 
     AmmoRect.w:= (BORDERSIZE*2) + (SlotsNumX * AMSlotSize) + (SlotsNumX-1);
     AmmoRect.h:= (BORDERSIZE*2) + (SlotsNumY * AMSlotSize) + (SlotsNumY-1);
-    amSurface := SDL_CreateRGBSurface(SDL_SWSURFACE, AmmoRect.w, AmmoRect.h, 32, RMask, GMask, BMask, AMask);
+    scW:= max(1, round(AmmoRect.w * cDpiScale));
+    scH:= max(1, round(AmmoRect.h * cDpiScale));
+    scBorder:= max(1, round(BORDERSIZE * cDpiScale));
+    scLine:= max(1, round(cDpiScale));
+    scIconW:= max(1, round(SpritesData[sprAMAmmos].Width * cDpiScale));
+    scIconH:= max(1, round(SpritesData[sprAMAmmos].Height * cDpiScale));
+    scTurnsW:= max(1, round(SpritesData[sprTurnsLeft].Width * cDpiScale));
+    scTurnsH:= max(1, round(SpritesData[sprTurnsLeft].Height * cDpiScale));
+    scCornerW:= max(1, round(SpritesData[sprAMCorners].Width * cDpiScale));
+    scCornerH:= max(1, round(SpritesData[sprAMCorners].Height * cDpiScale));
+
+    amSurface := SDL_CreateRGBSurface(SDL_SWSURFACE, scW, scH, 32, RMask, GMask, BMask, AMask);
 
     AMRect.x:= BORDERSIZE;
     AMRect.y:= BORDERSIZE;
     AMRect.w:= AmmoRect.w - (BORDERSIZE*2);
     AMRect.h:= AmmoRect.h - (BORDERSIZE*2);
 
-    SDL_FillRect(amSurface, @AMRect, SDL_MapRGB(amSurface^.format, 0,0,0));
+    scRect.x:= scBorder;
+    scRect.y:= scBorder;
+    scRect.w:= scW - (scBorder * 2);
+    scRect.h:= scH - (scBorder * 2);
+
+    SDL_FillRect(amSurface, @scRect, SDL_MapRGB(amSurface^.format, 0,0,0));
 
     x:= AMRect.x;
     y:= AMRect.y;
@@ -513,9 +532,13 @@ begin
             else
                 // 1, 2, 3, 4, ...
                 tmpsurf:= TTF_RenderUTF8_Blended(Fontz[fnt16].Handle, Str2PChar(IntToStr(i+1)), cWhiteColorChannels);
+            scSlotX:= round((x + AMSlotPadding) * cDpiScale);
+            scSlotY:= round((y + AMSlotPadding) * cDpiScale);
+            scSlotW:= round(AMSlotSize * cDpiScale);
+            scSlotH:= round(AMSlotSize * cDpiScale);
             copyToXY(tmpsurf, amSurface,
-                     x + AMSlotPadding + (AMSlotSize shr 1) - (tmpsurf^.w shr 1),
-                     y + AMSlotPadding + (AMSlotSize shr 1) - (tmpsurf^.h shr 1));
+                     scSlotX + (scSlotW shr 1) - (tmpsurf^.w shr 1),
+                     scSlotY + (scSlotH shr 1) - (tmpsurf^.h shr 1));
 
             SDL_FreeSurface(tmpsurf);
     {$IFDEF USE_LANDSCAPE_AMMOMENU}
@@ -534,17 +557,22 @@ begin
                     AMFrame:= LongInt(Ammo^[i,t].AmmoType) - 1;
                     if STurns >= 0 then //weapon not usable yet, draw grayed out with turns remaining
                         begin
-                        DrawSpriteFrame2Surf(sprAMAmmosBW, amSurface, x + AMSlotPadding,
-                                                                 y + AMSlotPadding, AMFrame);
+                        DrawSpriteFrame2SurfScaled(sprAMAmmosBW, amSurface,
+                            round((x + AMSlotPadding) * cDpiScale),
+                            round((y + AMSlotPadding) * cDpiScale),
+                            scIconW, scIconH, AMFrame);
                         if STurns < 100 then
-                            DrawSpriteFrame2Surf(sprTurnsLeft, amSurface,
-                                x + AMSlotSize-16,
-                                y + AMSlotSize + 1 - 16, STurns);
+                            DrawSpriteFrame2SurfScaled(sprTurnsLeft, amSurface,
+                                round((x + AMSlotSize - 16) * cDpiScale),
+                                round((y + AMSlotSize + 1 - 16) * cDpiScale),
+                                scTurnsW, scTurnsH, STurns);
                         end
                     else //draw colored version
                         begin
-                        DrawSpriteFrame2Surf(sprAMAmmos, amSurface, x + AMSlotPadding,
-                                                               y + AMSlotPadding, AMFrame);
+                        DrawSpriteFrame2SurfScaled(sprAMAmmos, amSurface,
+                            round((x + AMSlotPadding) * cDpiScale),
+                            round((y + AMSlotPadding) * cDpiScale),
+                            scIconW, scIconH, AMFrame);
                         end;
 {$IFDEF USE_LANDSCAPE_AMMOMENU}
         inc(y, AMSlotSize + 1); //the plus one is for the border
@@ -560,26 +588,56 @@ begin
 {$ENDIF}
     end;
 
-for i:= 1 to SlotsNumX -1 do
-DrawLine2Surf(amSurface, i * (AMSlotSize+1)+1, BORDERSIZE, i * (AMSlotSize+1)+1, AMRect.h + BORDERSIZE - AMSlotSize - 2,160,160,160);
-for i:= 1 to SlotsNumY -1 do
-DrawLine2Surf(amSurface, BORDERSIZE, i * (AMSlotSize+1)+1, AMRect.w + BORDERSIZE, i * (AMSlotSize+1)+1,160,160,160);
+borderColor:= SDL_MapRGB(amSurface^.format, 160, 160, 160);
+for i:= 1 to SlotsNumX - 1 do
+    begin
+    lineRect.x:= round((i * (AMSlotSize + 1) + 1) * cDpiScale);
+    lineRect.y:= scBorder;
+    lineRect.w:= scLine;
+    lineRect.h:= max(1, round((AMRect.h - AMSlotSize - 2) * cDpiScale));
+    SDL_FillRect(amSurface, @lineRect, borderColor);
+    end;
+for i:= 1 to SlotsNumY - 1 do
+    begin
+    lineRect.x:= scBorder;
+    lineRect.y:= round((i * (AMSlotSize + 1) + 1) * cDpiScale);
+    lineRect.w:= scW - scBorder * 2;
+    lineRect.h:= scLine;
+    SDL_FillRect(amSurface, @lineRect, borderColor);
+    end;
 
 //draw outer border
-DrawSpriteFrame2Surf(sprAMCorners, amSurface, 0                    , 0                    , 0);
-DrawSpriteFrame2Surf(sprAMCorners, amSurface, AMRect.w + BORDERSIZE, AMRect.y             , 1);
-DrawSpriteFrame2Surf(sprAMCorners, amSurface, AMRect.x             , AMRect.h + BORDERSIZE, 2);
-DrawSpriteFrame2Surf(sprAMCorners, amSurface, AMRect.w + BORDERSIZE, AMRect.h + BORDERSIZE, 3);
+DrawSpriteFrame2SurfScaled(sprAMCorners, amSurface, 0, 0, scCornerW, scCornerH, 0);
+DrawSpriteFrame2SurfScaled(sprAMCorners, amSurface, scW - scCornerW, scBorder, scCornerW, scCornerH, 1);
+DrawSpriteFrame2SurfScaled(sprAMCorners, amSurface, scBorder, scH - scCornerH, scCornerW, scCornerH, 2);
+DrawSpriteFrame2SurfScaled(sprAMCorners, amSurface, scW - scCornerW, scH - scCornerH, scCornerW, scCornerH, 3);
 
-for i:=0 to BORDERSIZE-1 do
-begin
-DrawLine2Surf(amSurface, BORDERSIZE, i, AMRect.w + BORDERSIZE, i,160,160,160);//top
-DrawLine2Surf(amSurface, BORDERSIZE, AMRect.h+BORDERSIZE+i, AMRect.w + BORDERSIZE, AMRect.h+BORDERSIZE+i,160,160,160);//bottom
-DrawLine2Surf(amSurface, i, BORDERSIZE, i, AMRect.h + BORDERSIZE,160,160,160);//left
-DrawLine2Surf(amSurface, AMRect.w+BORDERSIZE+i, BORDERSIZE, AMRect.w + BORDERSIZE+i, AMRect.h + BORDERSIZE, 160,160,160);//right
-end;
+// top
+lineRect.x:= scBorder;
+lineRect.y:= 0;
+lineRect.w:= scW - scBorder * 2;
+lineRect.h:= scBorder;
+SDL_FillRect(amSurface, @lineRect, borderColor);
+// bottom
+lineRect.x:= scBorder;
+lineRect.y:= scH - scBorder;
+lineRect.w:= scW - scBorder * 2;
+lineRect.h:= scBorder;
+SDL_FillRect(amSurface, @lineRect, borderColor);
+// left
+lineRect.x:= 0;
+lineRect.y:= scBorder;
+lineRect.w:= scBorder;
+lineRect.h:= scH - scBorder * 2;
+SDL_FillRect(amSurface, @lineRect, borderColor);
+// right
+lineRect.x:= scW - scBorder;
+lineRect.y:= scBorder;
+lineRect.w:= scBorder;
+lineRect.h:= scH - scBorder * 2;
+SDL_FillRect(amSurface, @lineRect, borderColor);
 
-GetAmmoMenuTexture:= Surface2Tex(amSurface, false);
+GetAmmoMenuTexture:= Surface2TexScaled(amSurface, false, cDpiScale);
 if amSurface <> nil then SDL_FreeSurface(amSurface);
 end;
 
@@ -1802,7 +1860,7 @@ if (RM = rmDefault) or (RM = rmRightEye) then
         tmpSurface:= TTF_RenderUTF8_Blended(Fontz[fnt16].Handle, Str2PChar(s), cWhiteColorChannels);
         tmpSurface:= doSurfaceConversion(tmpSurface);
         FreeAndNilTexture(timeTexture);
-        timeTexture:= Surface2Tex(tmpSurface, false);
+        timeTexture:= Surface2TexScaled(tmpSurface, false, cDpiScale);
         SDL_FreeSurface(tmpSurface)
         end;
 
@@ -1821,7 +1879,7 @@ if (RM = rmDefault) or (RM = rmRightEye) then
             tmpSurface:= TTF_RenderUTF8_Blended(Fontz[CheckCJKFont(trmsg[sidFPS],fnt16)].Handle, Str2PChar(s), cWhiteColorChannels);
             tmpSurface:= doSurfaceConversion(tmpSurface);
             FreeAndNilTexture(fpsTexture);
-            fpsTexture:= Surface2Tex(tmpSurface, false);
+            fpsTexture:= Surface2TexScaled(tmpSurface, false, cDpiScale);
             SDL_FreeSurface(tmpSurface)
             end;
         if fpsTexture <> nil then
@@ -1879,7 +1937,7 @@ if flagPrerecording then
         tmpSurface:= TTF_RenderUTF8_Blended(Fontz[fntBig].Handle, Str2PChar(s), cWhiteColorChannels);
         tmpSurface:= doSurfaceConversion(tmpSurface);
         FreeAndNilTexture(recTexture);
-        recTexture:= Surface2Tex(tmpSurface, false);
+        recTexture:= Surface2TexScaled(tmpSurface, false, cDpiScale);
         SDL_FreeSurface(tmpSurface)
         end;
     DrawTexture( -(cScreenWidth shr 1) + 50, 20, recTexture);
@@ -2134,7 +2192,7 @@ begin
     if checkFails(tmpsurf <> nil,'Name-texture creation for ammo type #' + intToStr(ord(ammoType)) + ' failed!',true) then exit;
     tmpsurf:= doSurfaceConversion(tmpsurf);
     FreeAndNilTexture(Ammoz[ammoType].NameTex);
-    Ammoz[ammoType].NameTex:= Surface2Tex(tmpsurf, false);
+    Ammoz[ammoType].NameTex:= Surface2TexScaled(tmpsurf, false, cDpiScale);
     SDL_FreeSurface(tmpsurf);
 
     trluaammoc[ammoStrId] := caption;

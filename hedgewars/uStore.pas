@@ -29,6 +29,7 @@ procedure freeModule;
 procedure LoadFonts();
 procedure StoreLoad(reload: boolean);
 procedure StoreRelease(reload: boolean);
+procedure ReloadDpiResources();
 procedure RenderHealth(var Hedgehog: THedgehog);
 function makeHealthBarTexture(w, h, Color: Longword): PTexture;
 procedure AddProgress;
@@ -102,17 +103,19 @@ begin
 end;
 
 function WriteInRect(Surface: PSDL_Surface; X, Y: LongInt; Color: LongWord; Font: THWFont; s: PChar): TSDL_Rect;
-var w, h: LongInt;
+var w, h, border, pad: LongInt;
     tmpsurf: PSDL_Surface;
     clr: TSDL_Color;
     finalRect: TSDL_Rect;
 begin
 w:= 0; h:= 0; // avoid compiler hints
+border:= max(2, round(cFontBorder * cDpiScale));
+pad:= max(1, round(2 * cDpiScale));
 TTF_SizeUTF8(Fontz[Font].Handle, s, @w, @h);
-finalRect.x:= X + cFontBorder + 2;
-finalRect.y:= Y + cFontBorder;
-finalRect.w:= w + cFontBorder * 2 + 4;
-finalRect.h:= h + cFontBorder * 2;
+finalRect.x:= X + border + pad;
+finalRect.y:= Y + border;
+finalRect.w:= w + border * 2 + pad * 2;
+finalRect.h:= h + border * 2;
 clr.r:= Color shr 16;
 clr.g:= (Color shr 8) and $FF;
 clr.b:= Color and $FF;
@@ -127,8 +130,8 @@ begin
     SDL_FreeSurface(tmpsurf);
     finalRect.x:= X;
     finalRect.y:= Y;
-    finalRect.w:= w + cFontBorder * 2 + 4;
-    finalRect.h:= h + cFontBorder * 2;
+    finalRect.w:= w + border * 2 + pad * 2;
+    finalRect.h:= h + border * 2;
 end;
 
 WriteInRect:= finalRect
@@ -148,27 +151,31 @@ function makeHealthBarTexture(w, h, Color: Longword): PTexture;
 var
     rr: TSDL_Rect;
     texsurf: PSDL_Surface;
+    sw, sh, border: LongInt;
 begin
+    border:= max(2, round(cFontBorder * cDpiScale));
+    sw:= max(border * 2 + 2, round(w * cDpiScale));
+    sh:= max(border * 2 + 2, round(h * cDpiScale));
     rr.x:= 0;
     rr.y:= 0;
-    rr.w:= w;
-    rr.h:= h;
+    rr.w:= sw;
+    rr.h:= sh;
 
-    texsurf:= SDL_CreateRGBSurface(SDL_SWSURFACE, w, h, 32, RMask, GMask, BMask, AMask);
+    texsurf:= SDL_CreateRGBSurface(SDL_SWSURFACE, sw, sh, 32, RMask, GMask, BMask, AMask);
     if not checkFails(texsurf <> nil, errmsgCreateSurface, true) then
         checkFails(SDL_SetColorKey(texsurf, SDL_TRUE, 0) = 0, errmsgTransparentSet, true);
 
     if not allOK then exit(nil);
 
-    DrawRoundRect(@rr, cWhiteColor, cNearBlackColor, texsurf, true);
+    DrawRoundRectScaled(@rr, cWhiteColor, cNearBlackColor, texsurf, true, border);
 
-    rr.x:= 2;
-    rr.y:= 2;
-    rr.w:= w - 4;
-    rr.h:= h - 4;
+    rr.x:= border;
+    rr.y:= border;
+    rr.w:= sw - border * 2;
+    rr.h:= sh - border * 2;
 
-    DrawRoundRect(@rr, Color, Color, texsurf, false);
-    makeHealthBarTexture:= Surface2Tex(texsurf, false);
+    DrawRoundRectScaled(@rr, Color, Color, texsurf, false, border);
+    makeHealthBarTexture:= Surface2TexScaled(texsurf, false, cDpiScale);
     SDL_FreeSurface(texsurf);
 end;
 
@@ -195,9 +202,11 @@ md:= 0;
 for t:= 0 to Pred(TeamsCount) do
     with TeamsArray[t]^ do
         begin
+        FreeAndNilTexture(NameTagTex);
         if ExtDriven then
              NameTagTex:= RenderStringTexLim(ansistring(TeamName), Clan^.Color, Font, cTeamHealthWidth)
         else NameTagTex:= RenderStringTex(ansistring(TeamName), Clan^.Color, Font);
+        FreeAndNilTexture(OwnerTex);
         if length(Owner) > 0 then
             if ExtDriven then
                  OwnerTex:= RenderStringTexLim(ansistring(Owner), Clan^.Color, Font, cTeamHealthWidth)
@@ -264,13 +273,16 @@ for t:= 0 to Pred(TeamsCount) do
         PLongwordArray(texsurf^.pixels)^[32 * 16 + 23]:= cNearBlackColor;
 
 
+        FreeAndNilTexture(FlagTex);
         FlagTex:= Surface2Tex(texsurf, false);
         SDL_FreeSurface(texsurf);
         texsurf:= nil;
 
         if not allOK then exit;
 
+        FreeAndNilTexture(AIKillsTex);
         AIKillsTex := RenderStringTex(ansistring(inttostr(stats.AIKills)), Clan^.Color, fnt16);
+        FreeAndNilTexture(LuaTeamValueTex);
         LuaTeamValueTex := RenderStringTex(LuaTeamValue, Clan^.Color, fnt16);
 
         dec(drY, r.h + 2);
@@ -279,6 +291,7 @@ for t:= 0 to Pred(TeamsCount) do
             with Hedgehogs[i] do
                 if Gear <> nil then
                     begin
+                    FreeAndNilTexture(NameTagTex);
                     if ExtDriven then
                          NameTagTex:= RenderStringTexLim(ansistring(Name), Clan^.Color, fnt16, cTeamHealthWidth)
                     else NameTagTex:= RenderStringTex(ansistring(Name), Clan^.Color, fnt16);
@@ -313,16 +326,18 @@ for t:= 0 to Pred(TeamsCount) do
 
     freeTmpHatSurf();
 
-    MissionIcons:= LoadDataImage(ptGraphics, 'missions', ifCritical);
-    iconsurf:= SDL_CreateRGBSurface(SDL_SWSURFACE, 28, 28, 32, RMask, GMask, BMask, AMask);
+    if MissionIcons = nil then
+        MissionIcons:= LoadDataImage(ptGraphics, 'missions', ifCritical);
+    r.w:= max(8, round(28 * cDpiScale));
+    r.h:= r.w;
+    iconsurf:= SDL_CreateRGBSurface(SDL_SWSURFACE, r.w, r.h, 32, RMask, GMask, BMask, AMask);
     if iconsurf <> nil then
         begin
         r.x:= 0;
         r.y:= 0;
-        r.w:= 28;
-        r.h:= 28;
-        DrawRoundRect(@r, cWhiteColor, cNearBlackColor, iconsurf, true);
-        ropeIconTex:= Surface2Tex(iconsurf, false);
+        DrawRoundRectScaled(@r, cWhiteColor, cNearBlackColor, iconsurf, true, max(2, round(cFontBorder * cDpiScale)));
+        FreeAndNilTexture(ropeIconTex);
+        ropeIconTex:= Surface2TexScaled(iconsurf, false, cDpiScale);
         SDL_FreeSurface(iconsurf);
         iconsurf:= nil;
         end;
@@ -330,8 +345,12 @@ for t:= 0 to Pred(TeamsCount) do
 
 for t:= 0 to Pred(ClansCount) do
     with ClansArray[t]^ do
+        begin
+        FreeAndNilTexture(HealthTex);
         HealthTex:= makeHealthBarTexture(cTeamHealthWidth + 5, cTeamHealthHeight, Color);
+        end;
 
+FreeAndNilTexture(GenericHealthTexture);
 GenericHealthTexture:= makeHealthBarTexture(cTeamHealthWidth + 5, cTeamHealthHeight, cWhiteColor)
 end;
 
@@ -375,6 +394,8 @@ begin
             TTF_CloseFont(Handle);
             Handle:= nil;
             end;
+        if (font <> fntChat) and (font <> CJKfntChat) then
+            Height:= max(1, round(FontzInit[font].Height * cDpiScale));
         s:= cPathz[ptFonts] + '/' + Name;
         WriteToConsole(msgLoading + s + ' (' + inttostr(Height) + 'pt)... ');
         Handle:= TTF_OpenFontRW(rwopsOpenRead(s), true, Height);
@@ -545,11 +566,15 @@ if (not cOnlyStats) and allOK then
 
     InitHealth;
 
+    FreeAndNilTexture(PauseTexture);
     PauseTexture:= RenderStringTex(trmsg[sidPaused], cCentralMessageColor, fntBig);
+    FreeAndNilTexture(AFKTexture);
     AFKTexture:= RenderStringTex(trmsg[sidAFK], cCentralMessageColor, fntBig);
     keyConfirm:= KeyBindToName('confirm');
     keyQuit:= KeyBindToName('quit');
+    FreeAndNilTexture(ConfirmTexture);
     ConfirmTexture:= RenderStringTex(FormatA(trmsg[sidConfirm], ansistring(keyConfirm), ansistring(keyQuit)), cCentralMessageColor, fntBig);
+    FreeAndNilTexture(SyncTexture);
     SyncTexture:= RenderStringTex(trmsg[sidSync], cCentralMessageColor, fntBig);
 
     if not reload then
@@ -564,7 +589,7 @@ if (not cOnlyStats) and allOK then
             if checkFails(tmpsurf <> nil,'Name-texture creation for ammo type #' + intToStr(ord(ai)) + ' failed!',true) then exit;
             tmpsurf:= doSurfaceConversion(tmpsurf);
             FreeAndNilTexture(NameTex);
-            NameTex:= Surface2Tex(tmpsurf, false);
+            NameTex:= Surface2TexScaled(tmpsurf, false, cDpiScale);
             SDL_FreeSurface(tmpsurf)
             end;
 
@@ -575,7 +600,7 @@ if (not cOnlyStats) and allOK then
         if checkFails(tmpsurf <> nil,'Number texture creation for ammo type #' + intToStr(ord(ai)) + ' failed!',true) then exit;
         tmpsurf:= doSurfaceConversion(tmpsurf);
         FreeAndNilTexture(CountTexz[i]);
-        CountTexz[i]:= Surface2Tex(tmpsurf, false);
+        CountTexz[i]:= Surface2TexScaled(tmpsurf, false, cDpiScale);
         SDL_FreeSurface(tmpsurf)
         end;
 
@@ -584,6 +609,69 @@ if (not cOnlyStats) and allOK then
     end;
 
 IMG_Quit();
+end;
+
+procedure ReloadDpiResources();
+var ai: TAmmoType;
+    i: LongInt;
+    tmpsurf: PSDL_Surface;
+    keyConfirm, keyQuit: shortstring;
+    ammoStr: ansistring;
+begin
+    if cOnlyStats or (not allOK) then
+        exit;
+
+    LoadFonts();
+    ReloadCaptions(false);
+    ReloadLines();
+    WriteNames(fnt16);
+    InitHealth();
+
+    FreeAndNilTexture(PauseTexture);
+    PauseTexture:= RenderStringTex(trmsg[sidPaused], cCentralMessageColor, fntBig);
+    FreeAndNilTexture(AFKTexture);
+    AFKTexture:= RenderStringTex(trmsg[sidAFK], cCentralMessageColor, fntBig);
+    keyConfirm:= KeyBindToName('confirm');
+    keyQuit:= KeyBindToName('quit');
+    FreeAndNilTexture(ConfirmTexture);
+    ConfirmTexture:= RenderStringTex(FormatA(trmsg[sidConfirm], ansistring(keyConfirm), ansistring(keyQuit)), cCentralMessageColor, fntBig);
+    FreeAndNilTexture(SyncTexture);
+    SyncTexture:= RenderStringTex(trmsg[sidSync], cCentralMessageColor, fntBig);
+
+    for ai:= Low(TAmmoType) to High(TAmmoType) do
+        with Ammoz[ai] do
+            begin
+            if length(trluaammo[NameId]) > 0 then
+                ammoStr:= trluaammo[NameId]
+            else
+                ammoStr:= trAmmo[NameId];
+            if length(ammoStr) > 0 then
+                begin
+                tmpsurf:= TTF_RenderUTF8_Blended(Fontz[CheckCJKFont(ammoStr, fnt16)].Handle, PChar(ammoStr), cWhiteColorChannels);
+                if tmpsurf <> nil then
+                    begin
+                    tmpsurf:= doSurfaceConversion(tmpsurf);
+                    FreeAndNilTexture(NameTex);
+                    NameTex:= Surface2TexScaled(tmpsurf, false, cDpiScale);
+                    SDL_FreeSurface(tmpsurf);
+                    end;
+                end;
+            end;
+
+    for i:= Low(CountTexz) to High(CountTexz) do
+        begin
+        tmpsurf:= TTF_RenderUTF8_Blended(Fontz[CheckCJKFont(trmsg[sidAmmoCount], fnt16)].Handle, Str2PChar(Format(shortstring(trmsg[sidAmmoCount]), IntToStr(i))), cWhiteColorChannels);
+        if tmpsurf <> nil then
+            begin
+            tmpsurf:= doSurfaceConversion(tmpsurf);
+            FreeAndNilTexture(CountTexz[i]);
+            CountTexz[i]:= Surface2TexScaled(tmpsurf, false, cDpiScale);
+            SDL_FreeSurface(tmpsurf);
+            end;
+        end;
+
+    FreeAndNilTexture(WeaponTooltipTex);
+    AmmoMenuInvalidated:= true;
 end;
 
 procedure StoreRelease(reload: boolean);
@@ -1107,7 +1195,7 @@ var tmpsurf: PSDL_SURFACE;
     w, h, i, j: LongInt;
     font: THWFont;
     r, r2: TSDL_Rect;
-    wa, ha: LongInt;
+    wa, ha, border, pad2, iconSize, iconSpace, extraH: LongInt;
     tmpline, tmpline2, tmpline3, tmpdesc: ansistring;
 begin
 // make sure there is a caption as well as a sub caption - description is optional
@@ -1123,8 +1211,13 @@ font:= CheckCJKFont(extra,font);
 
 w:= 0;
 h:= 0;
-wa:= cFontBorder * 2 + 4;
-ha:= cFontBorder * 2;
+border:= max(2, round(cFontBorder * cDpiScale));
+pad2:= max(1, round(2 * cDpiScale));
+iconSize:= max(1, round(32 * cDpiScale));
+iconSpace:= max(1, round(36 * cDpiScale));
+extraH:= max(1, round(8 * cDpiScale));
+wa:= border * 2 + pad2 * 2;
+ha:= border * 2;
 
 i:= 0; j:= 0; // avoid compiler hints
 
@@ -1132,15 +1225,15 @@ i:= 0; j:= 0; // avoid compiler hints
 
 // get caption's dimensions
 TTF_SizeUTF8(Fontz[font].Handle, PChar(caption), @i, @j);
-// width adds 36 px (image + space)
-w:= i + 36 + wa;
+// width adds iconSpace (image + space)
+w:= i + iconSpace + wa;
 h:= j + ha;
 
 // get sub caption's dimensions
 TTF_SizeUTF8(Fontz[font].Handle, PChar(subcaption), @i, @j);
-// width adds 36 px (image + space)
-if w < (i + 36 + wa) then
-    w:= i + 36 + wa;
+// width adds iconSpace (image + space)
+if w < (i + iconSpace + wa) then
+    w:= i + iconSpace + wa;
 inc(h, j + ha);
 
 // get description's dimensions
@@ -1171,7 +1264,7 @@ if length(extra) > 0 then
 
 // add borders space
 inc(w, wa);
-inc(h, ha + 8);
+inc(h, ha + extraH);
 
 tmpsurf:= SDL_CreateRGBSurface(SDL_SWSURFACE, w, h, 32, RMask, GMask, BMask, AMask);
 if checkFails(tmpsurf <> nil, 'RenderHelpWindow: fail to create surface', true) then exit(nil);
@@ -1181,12 +1274,12 @@ r.x:= 0;
 r.y:= 0;
 r.w:= w;
 r.h:= h;
-DrawRoundRect(@r, cWhiteColor, cNearBlackColor, tmpsurf, true);
+DrawRoundRectScaled(@r, cWhiteColor, cNearBlackColor, tmpsurf, true, border);
 
 // render caption
-r:= WriteInRect(tmpsurf, 36 + cFontBorder + 2, ha, $ffffffff, font, PChar(caption));
+r:= WriteInRect(tmpsurf, iconSpace + border + pad2, ha, $ffffffff, font, PChar(caption));
 // render sub caption
-r:= WriteInRect(tmpsurf, 36 + cFontBorder + 2, r.y + r.h, $ffc7c7c7, font, PChar(subcaption));
+r:= WriteInRect(tmpsurf, iconSpace + border + pad2, r.y + r.h, $ffc7c7c7, font, PChar(subcaption));
 
 // render all description lines
 tmpdesc:= description;
@@ -1216,28 +1309,31 @@ while length(tmpdesc) > 0 do
             else
                 tmpline3:= tmpline + Copy(tmpline2, 2, Length(tmpline2)-1);
             UnEscapeCharA(tmpline3, ':');
-            r:= WriteInRect(tmpsurf, cFontBorder + 2, r.y + r.h, $ff707070, font, PChar(tmpline3));
-            WriteInRect(tmpsurf, cFontBorder + 2, r2.y + r2.h, $ffc7c7c7, font, PChar(tmpline));
+            r:= WriteInRect(tmpsurf, border + pad2, r.y + r.h, $ff707070, font, PChar(tmpline3));
+            WriteInRect(tmpsurf, border + pad2, r2.y + r2.h, $ffc7c7c7, font, PChar(tmpline));
             end
         else
             begin
             UnEscapeCharA(tmpline, ':');
-            r:= WriteInRect(tmpsurf, cFontBorder + 2, r.y + r.h, $ff707070, font, PChar(tmpline));
+            r:= WriteInRect(tmpsurf, border + pad2, r.y + r.h, $ff707070, font, PChar(tmpline));
             end
         end;
     end;
 
 if length(extra) > 0 then
-    r:= WriteInRect(tmpsurf, cFontBorder + 2, r.y + r.h, extracolor, font, PChar(extra));
+    r:= WriteInRect(tmpsurf, border + pad2, r.y + r.h, extracolor, font, PChar(extra));
 
-r.x:= cFontBorder + 6;
-r.y:= cFontBorder + 4;
-r.w:= 32;
-r.h:= 32;
+r.x:= border + round(6 * cDpiScale);
+r.y:= border + round(4 * cDpiScale);
+r.w:= iconSize;
+r.h:= iconSize;
 SDL_FillRect(tmpsurf, @r, SDL_MapRGB(tmpsurf^.format, 0, 0, 0));
-SDL_UpperBlit(iconsurf, iconrect, tmpsurf, @r);
+if iconSize = 32 then
+    SDL_UpperBlit(iconsurf, iconrect, tmpsurf, @r)
+else
+    SDL_UpperBlitScaled(iconsurf, iconrect, tmpsurf, @r);
 
-RenderHelpWindow:=  Surface2Tex(tmpsurf, true);
+RenderHelpWindow:= Surface2TexScaled(tmpsurf, true, cDpiScale);
 SDL_FreeSurface(tmpsurf)
 end;
 

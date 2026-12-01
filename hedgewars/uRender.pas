@@ -1512,7 +1512,7 @@ begin
 
     EnableTexture(False);
 
-    glLineWidth(Width);
+    glLineWidth(Width * cDpiScale);
 
     Tint(r, g, b, a);
     VertexBuffer[0].X:= X0;
@@ -1557,7 +1557,7 @@ if Fill then
     glDrawArrays(GL_TRIANGLE_FAN, 0, 4)
 else
     begin
-    glLineWidth(1);
+    glLineWidth(1.0 * cDpiScale);
     glDrawArrays(GL_LINE_LOOP, 0, 4);
     end;
 
@@ -1599,7 +1599,7 @@ begin
     EnableTexture(False);
     glEnable(GL_LINE_SMOOTH);
     //openglPushMatrix;
-    glLineWidth(Width);
+    glLineWidth(Width * cDpiScale);
     SetVertexPointer(@VertexBuffer[0], 60);
     glDrawArrays(GL_LINE_LOOP, 0, 60);
     //openglPopMatrix;

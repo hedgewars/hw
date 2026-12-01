@@ -340,6 +340,13 @@ game to freeze if one online player minimizes Hedgewars. *)
             end;
         end;
 
+        if cDpiScaleChanged then
+        begin
+            cDpiScaleChanged:= false;
+            ResetWorldTex();
+            ReloadDpiResources();
+        end;
+
         CurrTime:= SDL_GetTicks();
         if PrevTime + longword(cTimerInterval) <= CurrTime then
         begin
@@ -456,6 +463,7 @@ begin
     WriteLnToConsole(msgGettingConfig);
 
     LoadFonts();
+    cDpiScaleChanged:= false;
     AddProgress();
     LoadDefaultClanColors(cPathz[ptConfig] + '/settings.ini');
 
