@@ -42,6 +42,11 @@ pub extern "C" fn create_empty_game_field(width: u32, height: u32) -> *mut GameF
     Box::into_raw(game_field)
 }
 
+/// Maps UI `feature_size` (`1..=25`) to a strictly increasing `distance_divisor`.
+fn distance_divisor(feature_size: u32) -> u32 {
+    (feature_size + 1).pow(2) / 8 + 10
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn generate_outline_templated_game_field(
     feature_size: u32,
@@ -63,7 +68,7 @@ pub unsafe extern "C" fn generate_outline_templated_game_field(
     let mut map_gen = MapGenerator::<OutlineTemplate>::new(data_path);
     map_gen.import_yaml_templates(&yaml_templates);
 
-    let distance_divisor = feature_size.pow(2) / 8 + 10;
+    let distance_divisor = distance_divisor(feature_size);
     let params = LandGenerationParameters::new(0u16, 0x8000u16, distance_divisor, false, false);
     let template = map_gen
         .get_template(template_type, &mut random_numbers_gen)
@@ -149,7 +154,7 @@ pub unsafe extern "C" fn generate_maze_game_field(
     let mut map_gen = MapGenerator::<MazeTemplate>::new(data_path);
     map_gen.import_yaml_templates(&yaml_templates);
 
-    let distance_divisor = feature_size.pow(2) / 8 + 10;
+    let distance_divisor = distance_divisor(feature_size);
     let params = LandGenerationParameters::new(0u16, 0x8000u16, distance_divisor, false, false);
 
     let template = map_gen
