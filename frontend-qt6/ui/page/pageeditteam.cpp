@@ -27,6 +27,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
 #include <QStandardItemModel>
@@ -496,9 +497,9 @@ void PageEditTeam::testSound() {
                                       << QStringLiteral("Firstblood.ogg"));
 
   if (!list.isEmpty())
-    SDLInteraction::instance().playSoundFile(QStringLiteral("/") + voiceDir +
-                                             QStringLiteral("/") +
-                                             list[rand() % list.size()]);
+    SDLInteraction::instance().playSoundFile(
+        QStringLiteral("/") + voiceDir + QStringLiteral("/") +
+        list[QRandomGenerator::global()->bounded(list.size())]);
 }
 
 void PageEditTeam::createTeam(const QString& name, const QString& playerHash) {

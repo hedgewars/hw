@@ -22,6 +22,7 @@
 #include <QByteArray>
 #include <QCheckBox>
 #include <QColor>
+#include <QRandomGenerator>
 #include <QString>
 #include <QStringListModel>
 #include <QTextStream>
@@ -163,10 +164,11 @@ void HWGame::SendQuickConfig() {
   HWProto::addStringToBuffer(
       teamscfg, QStringLiteral("eseed ") + QUuid::createUuid().toString());
 
+  auto *rng = QRandomGenerator::global();
   int r, minhogs, maxhogs;
 
   // Random map type
-  r = rand() % 10000;
+  r = rng->bounded(10000);
   if (r < 3000) {  // 30%
     // Random
     r = 0;
@@ -196,7 +198,7 @@ void HWGame::SendQuickConfig() {
     // Random map
     default:
     case 0: {
-      r = rand() % 3;
+      r = rng->bounded(3);
       if (r == 0) {
         // small island
         HWProto::addStringToBuffer(teamscfg,
@@ -218,7 +220,7 @@ void HWGame::SendQuickConfig() {
       }
       HWProto::addStringToBuffer(
           teamscfg,
-          QStringLiteral("e$feature_size ") + QString::number(rand() % 18 + 4));
+          QStringLiteral("e$feature_size ") + QString::number(rng->bounded(4, 22)));
       break;
     }
     // Maze
@@ -228,10 +230,10 @@ void HWGame::SendQuickConfig() {
       HWProto::addStringToBuffer(teamscfg, QStringLiteral("e$mapgen 1"));
       HWProto::addStringToBuffer(
           teamscfg,
-          QStringLiteral("e$template_filter ") + QString::number(rand() % 6));
+          QStringLiteral("e$template_filter ") + QString::number(rng->bounded(6)));
       HWProto::addStringToBuffer(
           teamscfg,
-          QStringLiteral("e$feature_size ") + QString::number(rand() % 16 + 6));
+          QStringLiteral("e$feature_size ") + QString::number(rng->bounded(6, 22)));
       break;
     }
     // Perlin
@@ -241,10 +243,10 @@ void HWGame::SendQuickConfig() {
       HWProto::addStringToBuffer(teamscfg, QStringLiteral("e$mapgen 2"));
       HWProto::addStringToBuffer(
           teamscfg,
-          QStringLiteral("e$template_filter ") + QString::number(rand() % 6));
+          QStringLiteral("e$template_filter ") + QString::number(rng->bounded(6)));
       HWProto::addStringToBuffer(
           teamscfg,
-          QStringLiteral("e$feature_size ") + QString::number(rand() % 18 + 4));
+          QStringLiteral("e$feature_size ") + QString::number(rng->bounded(4, 22)));
       break;
     }
     // Image map
@@ -254,7 +256,7 @@ void HWGame::SendQuickConfig() {
       HWProto::addStringToBuffer(teamscfg, QStringLiteral("e$mapgen 3"));
       // Select map from hardcoded list.
       // TODO: find a more dynamic solution.
-      r = rand() % cQuickGameMaps.count();
+      r = rng->bounded(cQuickGameMaps.count());
       HWProto::addStringToBuffer(teamscfg,
                                  QStringLiteral("e$map ") + cQuickGameMaps[r]);
       break;
@@ -266,7 +268,7 @@ void HWGame::SendQuickConfig() {
       HWProto::addStringToBuffer(teamscfg, QStringLiteral("e$mapgen 4"));
       HWProto::addStringToBuffer(
           teamscfg,
-          QStringLiteral("e$feature_size ") + QString::number(rand() % 20 + 1));
+          QStringLiteral("e$feature_size ") + QString::number(rng->bounded(1, 21)));
       break;
     }
     // Floating Flowers
@@ -277,7 +279,7 @@ void HWGame::SendQuickConfig() {
       maxhogs = 8;
       HWProto::addStringToBuffer(teamscfg, QStringLiteral("e$mapgen 3"));
       HWProto::addStringToBuffer(teamscfg, QStringLiteral("e$feature_size ") +
-                                               QString::number(rand() % 4 + 3));
+                                               QString::number(rng->bounded(3, 7)));
       break;
     }
   }
@@ -287,12 +289,12 @@ void HWGame::SendQuickConfig() {
       teamscfg,
       QStringLiteral("etheme %1")
           .arg((themeModel->rowCount() > 0)
-                   ? themeModel->index(rand() % themeModel->rowCount(), 0)
+                   ? themeModel->index(rng->bounded(themeModel->rowCount()), 0)
                          .data(ThemeModel::ActualNameRole)
                          .toString()
                    : QStringLiteral("Nature")));
 
-  int hogs = minhogs + rand() % (maxhogs - minhogs + 1);
+  int hogs = rng->bounded(minhogs, maxhogs + 1);
   // Cap hog count at low experience
   if ((exp <= 8) && (hogs > 5))
     hogs = 5;
@@ -313,13 +315,13 @@ void HWGame::SendQuickConfig() {
   // Random difficulty.
   // Max. possible difficulty is capped at low experience levels.
   if (exp >= 15)  // very easy to very hard (full range)
-    r = 5 - rand() % 5;
+    r = 5 - rng->bounded(5);
   else if (exp >= 9)  // very easy to hard
-    r = 5 - rand() % 4;
+    r = 5 - rng->bounded(4);
   else if (exp >= 6)  // very easy to medium
-    r = 5 - rand() % 3;
+    r = 5 - rng->bounded(3);
   else if (exp >= 2)  // very easy to easy
-    r = 5 - rand() % 2;
+    r = 5 - rng->bounded(2);
   else  // very easy
     r = 5;
   team2.setDifficulty(r);
@@ -332,7 +334,7 @@ void HWGame::SendQuickConfig() {
   team2.setVoicepack(QStringLiteral("Default_qau"));
 
   // Team play order
-  r = rand() % 2;
+  r = rng->bounded(2);
   if (r == 0 || exp <= 4)  // player plays first
   {
     HWProto::addStringListToBuffer(teamscfg, team1.teamGameConfig(100));

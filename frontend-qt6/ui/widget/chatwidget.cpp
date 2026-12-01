@@ -29,6 +29,7 @@
 #include <QMenu>
 #include <QMimeData>
 #include <QModelIndexList>
+#include <QRandomGenerator>
 #include <QScrollBar>
 #include <QSortFilterProxyModel>
 #include <QTextBrowser>
@@ -501,8 +502,8 @@ void HWChatWidget::nickAdded(const QString &nick, bool notifyNick) {
 
   if (notifyNick && notify) {
     if (m_helloSounds.size() > 0) {
-      SDLInteraction::instance().playSoundFile(
-          m_helloSounds.at(rand() % m_helloSounds.size()));
+      SDLInteraction::instance().playSoundFile(m_helloSounds.at(
+          QRandomGenerator::global()->bounded(m_helloSounds.size())));
     }
 
     if (!isInGame()) {

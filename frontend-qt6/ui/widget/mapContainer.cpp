@@ -35,6 +35,7 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
+#include <QRandomGenerator>
 #include <QSlider>
 #include <QStringListModel>
 #include <QTextStream>
@@ -608,20 +609,24 @@ void HWMapContainer::setRandomMap() {
     case MapModel::MissionMap:
       if (m_withoutDLC) {
         mmodel = m_missionMapModel->withoutDLC();
-        missionMapChanged(
-            mmodel->mapToSource(mmodel->index(rand() % mmodel->rowCount(), 0)));
-      } else
+        if (mmodel->rowCount() > 0)
+          missionMapChanged(mmodel->mapToSource(mmodel->index(
+              QRandomGenerator::global()->bounded(mmodel->rowCount()), 0)));
+      } else if (m_missionMapModel->rowCount() > 0)
         missionMapChanged(m_missionMapModel->index(
-            rand() % m_missionMapModel->rowCount(), 0));
+            QRandomGenerator::global()->bounded(m_missionMapModel->rowCount()),
+            0));
       break;
     case MapModel::StaticMap:
       if (m_withoutDLC) {
         mmodel = m_staticMapModel->withoutDLC();
-        staticMapChanged(
-            mmodel->mapToSource(mmodel->index(rand() % mmodel->rowCount(), 0)));
-      } else
-        staticMapChanged(
-            m_staticMapModel->index(rand() % m_staticMapModel->rowCount(), 0));
+        if (mmodel->rowCount() > 0)
+          staticMapChanged(mmodel->mapToSource(mmodel->index(
+              QRandomGenerator::global()->bounded(mmodel->rowCount()), 0)));
+      } else if (m_staticMapModel->rowCount() > 0)
+        staticMapChanged(m_staticMapModel->index(
+            QRandomGenerator::global()->bounded(m_staticMapModel->rowCount()),
+            0));
       break;
     default:
       break;
@@ -646,7 +651,7 @@ void HWMapContainer::setRandomTheme() {
     tmodel = m_themeModel->withoutHidden();
 
   if (!tmodel->rowCount()) return;
-  quint32 themeNum = rand() % tmodel->rowCount();
+  int themeNum = QRandomGenerator::global()->bounded(tmodel->rowCount());
   updateTheme(tmodel->index(themeNum, 0));
   Q_EMIT themeChanged(m_theme);
 }

@@ -399,8 +399,6 @@ int main(int argc, char *argv[]) {
   }
 #endif
 
-  QDateTime now = QDateTime::currentDateTime();
-
   Q_INIT_RESOURCE(hedgewars);
 
   qRegisterMetaType<HWTeam>("HWTeam");

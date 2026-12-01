@@ -24,6 +24,7 @@
 #include <QLineEdit>
 #include <QNetworkProxy>
 #include <QNetworkProxyFactory>
+#include <QRandomGenerator>
 #include <QStandardItemModel>
 #include <QUuid>
 #include <QVariant>
@@ -608,7 +609,8 @@ QString GameUIConfig::getRandomNick() {
   if (cachedRandomNick.isNull())
     // "Guest" + number between 1 and 99999
     cachedRandomNick =
-        tr("Guest") + QStringLiteral("%1").arg(rand() % 99999 + 1);
+        tr("Guest") +
+        QStringLiteral("%1").arg(QRandomGenerator::global()->bounded(1, 100000));
   return cachedRandomNick;
 }
 

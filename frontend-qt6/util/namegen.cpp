@@ -22,6 +22,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLineEdit>
+#include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QStringList>
 #include <QTextStream>
@@ -66,7 +67,8 @@ void HWNamegen::teamRandomEverything(HWTeam &team) {
   if (TypesHatnames.size() <= 0) return;
 
   // the hat will influence which names the hogs get
-  int kind = (rand() % (TypesHatnames.size()));
+  auto *rng = QRandomGenerator::global();
+  int kind = rng->bounded(TypesHatnames.size());
 
   team.setGrave(getRandomGrave());
   team.setFort(getRandomFort());
@@ -80,7 +82,7 @@ void HWNamegen::teamRandomEverything(HWTeam &team) {
   // 0: Themed hats (from types.ini)
   // 1: Equal hats for all
   // 2: Random hat for each hedgehog
-  int r = rand() % 10;
+  int r = rng->bounded(10);
   int randomMode;
   if (r <= 4)  // 0-4 (50%)
     randomMode = 0;
@@ -94,7 +96,7 @@ void HWNamegen::teamRandomEverything(HWTeam &team) {
     HWHog hh = team.hedgehog(i);
 
     if (randomMode == 0) {
-      hh.Hat = TypesHatnames[kind][rand() % (TypesHatnames[kind].size())];
+      hh.Hat = TypesHatnames[kind][rng->bounded(TypesHatnames[kind].size())];
     } else if (randomMode == 1) {
       if (i == 0) {
         hh.Hat = getRandomHat();
@@ -111,7 +113,7 @@ void HWNamegen::teamRandomEverything(HWTeam &team) {
     // let's reuse the hat-specific dict in this case
     if ((i == 0) || (team.hedgehog(i).Hat != team.hedgehog(i - 1).Hat)) {
       dicts = dictsForHat(team.hedgehog(i).Hat);
-      dict = dictContents(dicts[rand() % (dicts.size())]);
+      dict = dictContents(dicts[rng->bounded(dicts.size())]);
     }
 
     // give each hedgehog a random name
@@ -132,7 +134,7 @@ void HWNamegen::teamRandomHats(HWTeam &team, bool withDLC) {
   // 50% chance that all hogs are set to the same hat.
   // 50% chance that each hog gets a random head individually.
 
-  bool sameHogs = (rand() % 2) == 0;
+  bool sameHogs = QRandomGenerator::global()->bounded(2) == 0;
   for (int i = 0; i < HEDGEHOGS_PER_TEAM; i++) {
     HWHog hh = team.hedgehog(i);
     if (sameHogs && i > 0)
@@ -154,9 +156,11 @@ void HWNamegen::teamRandomHat(HWTeam &team, const int HedgehogNumber,
 
 void HWNamegen::teamRandomHat(HWTeam &team, const int HedgehogNumber,
                               const QStringList &dict) {
+  if (dict.isEmpty()) return;
+
   HWHog hh = team.hedgehog(HedgehogNumber);
 
-  hh.Name = dict[rand() % (dict.size())];
+  hh.Name = dict[QRandomGenerator::global()->bounded(dict.size())];
 
   team.setHedgehog(HedgehogNumber, hh);
 }
@@ -168,7 +172,8 @@ void HWNamegen::teamRandomHogNames(HWTeam &team) {
     // let's reuse the hat-specific dict in this case
     if ((i == 0) || (team.hedgehog(i).Hat != team.hedgehog(i - 1).Hat)) {
       dicts = dictsForHat(team.hedgehog(i).Hat);
-      dict = dictContents(dicts[rand() % (dicts.size())]);
+      dict = dictContents(
+          dicts[QRandomGenerator::global()->bounded(dicts.size())]);
     }
 
     // give each hedgehog a random name
@@ -179,7 +184,8 @@ void HWNamegen::teamRandomHogNames(HWTeam &team) {
 void HWNamegen::teamRandomHogName(HWTeam &team, const int HedgehogNumber) {
   QStringList dicts = dictsForHat(team.hedgehog(HedgehogNumber).Hat);
 
-  QStringList dict = dictContents(dicts[rand() % (dicts.size())]);
+  QStringList dict =
+      dictContents(dicts[QRandomGenerator::global()->bounded(dicts.size())]);
 
   teamRandomHogName(team, HedgehogNumber, dict);
 }
@@ -194,10 +200,11 @@ void HWNamegen::teamRandomHogName(HWTeam &team, const int HedgehogNumber,
 
   // if our dict doesn't have any new names we'll have to use duplicates
   if (namesDict.size() < 1) namesDict = dict;
+  if (namesDict.isEmpty()) return;
 
   HWHog hh = team.hedgehog(HedgehogNumber);
 
-  hh.Name = namesDict[rand() % (namesDict.size())];
+  hh.Name = namesDict[QRandomGenerator::global()->bounded(namesDict.size())];
 
   team.setHedgehog(HedgehogNumber, hh);
 }
@@ -308,10 +315,12 @@ QString HWNamegen::getRandomTeamName(int kind) {
   // abort if there are no hat types
   if (TypesHatnames.size() <= 0) return QString();
 
-  if (kind < 0) kind = (rand() % (TypesHatnames.size()));
+  if (kind < 0)
+    kind = QRandomGenerator::global()->bounded(TypesHatnames.size());
 
   if (!TypesTeamnames.at(kind).isEmpty())
-    return TypesTeamnames[kind][rand() % (TypesTeamnames[kind].size())];
+    return TypesTeamnames[kind][QRandomGenerator::global()->bounded(
+        TypesTeamnames[kind].size())];
   else
     return QString();
 }
@@ -333,7 +342,7 @@ QString HWNamegen::getRandomHat(bool withDLC) {
   }
 
   // pick a random hat
-  return Hats[rand() % (Hats.size())];
+  return Hats[QRandomGenerator::global()->bounded(Hats.size())];
 }
 
 QString HWNamegen::getRandomGrave(bool withDLC) {
@@ -353,7 +362,7 @@ QString HWNamegen::getRandomGrave(bool withDLC) {
   }
 
   // pick a random grave
-  return Graves[rand() % (Graves.size())];
+  return Graves[QRandomGenerator::global()->bounded(Graves.size())];
 }
 
 QString HWNamegen::getRandomFlag(bool withDLC) {
@@ -378,7 +387,7 @@ QString HWNamegen::getRandomFlag(bool withDLC) {
   }
 
   // pick a random flag
-  return Flags[rand() % (Flags.size())];
+  return Flags[QRandomGenerator::global()->bounded(Flags.size())];
 }
 
 QString HWNamegen::getRandomFort(bool withDLC) {
@@ -398,7 +407,7 @@ QString HWNamegen::getRandomFort(bool withDLC) {
   }
 
   // pick a random fort
-  return Forts[rand() % (Forts.size())];
+  return Forts[QRandomGenerator::global()->bounded(Forts.size())];
 }
 
 QString HWNamegen::getRandomVoice(bool withDLC) {
@@ -415,7 +424,7 @@ QString HWNamegen::getRandomVoice(bool withDLC) {
   }
 
   // pick a random voice
-  return Voices[rand() % (Voices.size())];
+  return Voices[QRandomGenerator::global()->bounded(Voices.size())];
 }
 
 QString HWNamegen::getLocalizedDefaultVoice(bool withDLC) {
