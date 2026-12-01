@@ -271,7 +271,7 @@ ext:= '.bmp';
 
 if dump > 0 then
      size:= LAND_WIDTH*LAND_HEIGHT*4
-else size:= toPowerOf2(cScreenWidth) * toPowerOf2(cScreenHeight) * 4;
+else size:= toPowerOf2(cDrawableWidth) * toPowerOf2(cDrawableHeight) * 4;
 p:= GetMem(size); // will be freed in SaveScreenshot()
 
 // memory could not be allocated
@@ -308,9 +308,9 @@ if dump > 0 then
 else
 // read pixels from the front buffer
     begin
-    glReadPixels(0, 0, cScreenWidth, cScreenHeight, format, GL_UNSIGNED_BYTE, p);
+    glReadPixels(0, 0, cDrawableWidth, cDrawableHeight, format, GL_UNSIGNED_BYTE, p);
 {$IFDEF USE_VIDEO_RECORDING}
-    ReduceImage(p, cScreenWidth, cScreenHeight, k)
+    ReduceImage(p, cDrawableWidth, cDrawableHeight, k)
 {$ENDIF}
     end;
 
@@ -329,8 +329,8 @@ if dump <> 0 then
     end
 else
     begin
-    image^.width:= cScreenWidth div k;
-    image^.height:= cScreenHeight div k
+    image^.width:= cDrawableWidth div k;
+    image^.height:= cDrawableHeight div k
     end;
 image^.size:= size;
 image^.buffer:= p;

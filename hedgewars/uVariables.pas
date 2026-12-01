@@ -36,6 +36,14 @@ var
     cWindowedMaximized : boolean;
     cScreenWidth       : LongInt;
     cScreenHeight      : LongInt;
+    cDrawableWidth     : LongInt;
+    cDrawableHeight    : LongInt;
+    cWindowWidth       : LongInt;
+    cWindowHeight      : LongInt;
+    cDpiScale          : GLfloat;
+    cUserDpiScale      : GLfloat;
+    cMouseScale        : GLfloat;
+    cDpiScaleChanged   : boolean;
     cNewScreenWidth    : LongInt;
     cNewScreenHeight   : LongInt;
     cScreenResizeDelay : LongWord;
@@ -2726,6 +2734,14 @@ begin
     cWindowedMaximized:= false;
     cScreenWidth      := cWindowedWidth;
     cScreenHeight     := cWindowedHeight;
+    cDrawableWidth    := cWindowedWidth;
+    cDrawableHeight   := cWindowedHeight;
+    cWindowWidth      := cWindowedWidth;
+    cWindowHeight     := cWindowedHeight;
+    cDpiScale         := 1.0;
+    cUserDpiScale     := 0.0;
+    cMouseScale       := 1.0;
+    cDpiScaleChanged  := false;
 
     cShowFPS        := false;
     cAltDamage      := false;

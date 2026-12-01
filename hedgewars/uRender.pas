@@ -403,11 +403,11 @@ begin
     glBindFramebufferEXT(GL_FRAMEBUFFER_EXT, frame);
     glGenRenderbuffersEXT(1, @depth);
     glBindRenderbufferEXT(GL_RENDERBUFFER_EXT, depth);
-    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT, cScreenWidth, cScreenHeight);
+    glRenderbufferStorageEXT(GL_RENDERBUFFER_EXT, GL_DEPTH_COMPONENT, cDrawableWidth, cDrawableHeight);
     glFramebufferRenderbufferEXT(GL_FRAMEBUFFER_EXT, GL_DEPTH_ATTACHMENT_EXT, GL_RENDERBUFFER_EXT, depth);
     glGenTextures(1, @tex);
     glBindTexture(GL_TEXTURE_2D, tex);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8,  cScreenWidth, cScreenHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, nil);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8,  cDrawableWidth, cDrawableHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, nil);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glFramebufferTexture2DEXT(GL_FRAMEBUFFER_EXT, GL_COLOR_ATTACHMENT0_EXT, GL_TEXTURE_2D, tex, 0);
@@ -418,6 +418,9 @@ begin
     glDeleteTextures(1, @tex);
     glDeleteRenderbuffersEXT(1, @depth);
     glDeleteFramebuffersEXT(1, @frame);
+    frame:= 0;
+    depth:= 0;
+    tex:= 0;
 end;
 {$ENDIF}
 
@@ -552,6 +555,10 @@ begin
         // prepare left and right frame buffers and associated textures
         if glLoadExtension('GL_EXT_framebuffer_object') then
             begin
+            if framel <> 0 then
+                DeleteFramebuffer(framel, depthl, texl);
+            if framer <> 0 then
+                DeleteFramebuffer(framer, depthr, texr);
             CreateFramebuffer(framel, depthl, texl);
             CreateFramebuffer(framer, depthr, texr);
 
@@ -618,7 +625,7 @@ begin
 {$ENDIF}
 
 // set view port to whole window
-glViewport(0, 0, cScreenWidth, cScreenHeight);
+glViewport(0, 0, cDrawableWidth, cDrawableHeight);
 
 {$IFDEF GL2}
     uMatrix.initModule;

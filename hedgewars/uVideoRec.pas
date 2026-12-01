@@ -136,11 +136,11 @@ begin
         , PChar(cAVFormatA)
         , PChar(cVideoCodecA)
         , PChar(cAudioCodecA)
-        , cScreenWidth, cScreenHeight, cVideoFramerateNum, cVideoFramerateDen, cVideoQuality) >= 0,
+        , cDrawableWidth, cDrawableHeight, cVideoFramerateNum, cVideoFramerateDen, cVideoQuality) >= 0,
         'AVWrapper_Init failed',
         true) then exit(false);
 
-    numPixels:= cScreenWidth*cScreenHeight;
+    numPixels:= cDrawableWidth*cDrawableHeight;
 
     RGB_Buffer:= GetMem(4*numPixels);
     if RGB_Buffer = nil then
@@ -179,7 +179,7 @@ procedure EncodeFrame;
 var s: shortstring;
 begin
     // read pixels from OpenGL
-    glReadPixels(0, 0, cScreenWidth, cScreenHeight, GL_RGBA, GL_UNSIGNED_BYTE, RGB_Buffer);
+    glReadPixels(0, 0, cDrawableWidth, cDrawableHeight, GL_RGBA, GL_UNSIGNED_BYTE, RGB_Buffer);
 
     if AVWrapper_WriteFrame(RGB_Buffer) < 0 then
         begin
@@ -237,7 +237,7 @@ var thumbpath: shortstring;
 begin
     thumbpath:= '/VideoThumbnails/' + RecPrefix;
     AddFileLog('Saving thumbnail ' + thumbpath);
-    k:= max(max(cScreenWidth, cScreenHeight) div 400, 1); // here 400 is minimum size of thumbnail
+    k:= max(max(cDrawableWidth, cDrawableHeight) div 400, 1); // here 400 is minimum size of thumbnail
     MakeScreenshot(thumbpath, k, 0);
     thumbnailSaved:= true;
 end;
@@ -399,6 +399,8 @@ begin
     // or the wrapper will keep the default values of preinit
     cScreenWidth:= max(cWindowedWidth, 640);
     cScreenHeight:= max(cWindowedHeight, 480);
+    cDrawableWidth:= cScreenWidth;
+    cDrawableHeight:= cScreenHeight;
 end;
 
 procedure freeModule;

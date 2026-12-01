@@ -51,6 +51,7 @@ procedure LoadDefaultClanColors(s: shortstring);
 procedure InitZoom(zoom: real);
 
 procedure SetupOpenGL;
+procedure UpdateScreenSizeFromWindow;
 function  RenderHelpWindow(caption, subcaption, description, extra: ansistring; extracolor: LongInt; iconsurf: PSDL_Surface; iconrect: PSDL_Rect): PTexture;
 procedure RenderWeaponTooltip(atype: TAmmoType);
 procedure ShowWeaponTooltip(x, y: LongInt);
@@ -930,6 +931,96 @@ begin
 {$ENDIF}
 end;
 
+procedure UpdateScreenSizeFromWindow;
+var winW, winH, drawW, drawH, displayIdx: LongInt;
+    backingScale, newScale, prevScale: GLfloat;
+    ddpi, hdpi, vdpi: Single;
+begin
+    if (SDLwindow = nil) or (GameType = gmtRecord) then
+        begin
+        cDrawableWidth:= cScreenWidth;
+        cDrawableHeight:= cScreenHeight;
+        cWindowWidth:= cScreenWidth;
+        cWindowHeight:= cScreenHeight;
+        cDpiScale:= 1.0;
+        cMouseScale:= 1.0;
+        exit;
+        end;
+
+    winW:= 0; winH:= 0;
+    drawW:= 0; drawH:= 0;
+    SDL_GetWindowSize(SDLwindow, @winW, @winH);
+    SDL_GL_GetDrawableSize(SDLwindow, @drawW, @drawH);
+
+    if (winW <= 0) or (winH <= 0) then
+        begin
+        winW:= cWindowWidth;
+        winH:= cWindowHeight;
+        end;
+    if (drawW <= 0) or (drawH <= 0) then
+        begin
+        drawW:= winW;
+        drawH:= winH;
+        end;
+
+    cWindowWidth:= winW;
+    cWindowHeight:= winH;
+    cDrawableWidth:= drawW;
+    cDrawableHeight:= drawH;
+
+    if winW > 0 then
+        backingScale:= drawW / winW
+    else
+        backingScale:= 1.0;
+
+    prevScale:= cDpiScale;
+
+    if cUserDpiScale > 0.0 then
+        newScale:= cUserDpiScale
+    else if backingScale > 1.05 then
+        newScale:= backingScale
+    else
+        begin
+        newScale:= 1.0;
+        {$IFNDEF DARWIN}
+        displayIdx:= SDL_GetWindowDisplayIndex(SDLwindow);
+        ddpi:= 0.0; hdpi:= 0.0; vdpi:= 0.0;
+        if (displayIdx >= 0) and (SDL_GetDisplayDPI(displayIdx, @ddpi, @hdpi, @vdpi) = 0) and (ddpi >= 132.0) then
+            begin
+            // Snap to 0.25 increments (1.5, 1.75, 2.0, ...) to avoid awkward fractional scales
+            newScale:= round(ddpi / 24.0) * 0.25;
+            if newScale > 4.0 then
+                newScale:= 4.0;
+            end;
+        {$ENDIF}
+        end;
+
+    // Prevent logical screen from shrinking below minimum supported dimensions
+    if (newScale > 1.0) and (cDrawableWidth / newScale < cMinScreenWidth) then
+        newScale:= cDrawableWidth / cMinScreenWidth;
+    if (newScale > 1.0) and (cDrawableHeight / newScale < cMinScreenHeight) then
+        newScale:= cDrawableHeight / cMinScreenHeight;
+    if newScale < 0.5 then
+        newScale:= 0.5;
+
+    cDpiScale:= newScale;
+    cScreenWidth:= max(2 * (round(cDrawableWidth / cDpiScale) div 2), 2);
+    cScreenHeight:= max(2 * (round(cDrawableHeight / cDpiScale) div 2), 2);
+
+    if cWindowWidth > 0 then
+        cMouseScale:= cScreenWidth / cWindowWidth
+    else
+        cMouseScale:= 1.0;
+
+    if abs(cDpiScale - prevScale) > 0.01 then
+        cDpiScaleChanged:= true;
+
+    AddFileLog('Screen size: window=' + IntToStr(cWindowWidth) + 'x' + IntToStr(cWindowHeight) +
+               ', drawable=' + IntToStr(cDrawableWidth) + 'x' + IntToStr(cDrawableHeight) +
+               ', logical=' + IntToStr(cScreenWidth) + 'x' + IntToStr(cScreenHeight) +
+               ', dpiScale=' + IntToStr(round(cDpiScale * 100)) + '%');
+end;
+
 procedure SetupOpenGL;
 begin
     AddFileLog('Setting up OpenGL (using driver: ' + shortstring(SDL_GetCurrentVideoDriver()) + ')');
@@ -943,6 +1034,7 @@ begin
     if SDLCheck(SDLGLcontext <> nil, 'SDLGLcontext', true) then exit;
     SDL_GL_SetSwapInterval(1);
 
+    UpdateScreenSizeFromWindow();
     RendererSetup();
 
 // gl2 init/matrix code was here, but removed
@@ -1244,7 +1336,7 @@ procedure chFullScr(var s: shortstring);
 var flags: Longword = 0;
     reinit: boolean = false;
     {$IFNDEF DARWIN}ico: PSDL_Surface;{$ENDIF}
-    x, y: LongInt;
+    x, y, winW, winH: LongInt;
 begin
     if cOnlyStats then
         begin
@@ -1257,14 +1349,16 @@ begin
 
     if cFullScreen then
         begin
-        cScreenWidth:= cFullscreenWidth;
-        cScreenHeight:= cFullscreenHeight;
+        winW:= cFullscreenWidth;
+        winH:= cFullscreenHeight;
         end
     else
         begin
-        cScreenWidth:= cWindowedWidth;
-        cScreenHeight:= cWindowedHeight;
+        winW:= cWindowedWidth;
+        winH:= cWindowedHeight;
         end;
+    cWindowWidth:= winW;
+    cWindowHeight:= winH;
 
     AddFileLog('Preparing to change video parameters...');
     if SDLwindow = nil then
@@ -1278,6 +1372,7 @@ begin
         begin
         AmmoMenuInvalidated:= true;
 {$IFDEF IPHONEOS}
+        UpdateScreenSizeFromWindow();
         // chFullScr is called when there is a rotation event and needs the SetScale and SetupOpenGL to set up the new resolution
         // this 6 gl functions are the relevant ones and are hacked together here for optimisation
         glMatrixMode(GL_MODELVIEW);
@@ -1285,7 +1380,7 @@ begin
         glLoadIdentity();
         glScalef(2.0 / cScreenWidth, -2.0 / cScreenHeight, 1.0);
         glTranslatef(0, -cScreenHeight / 2, 0);
-        glViewport(0, 0, cScreenWidth, cScreenHeight);
+        glViewport(0, 0, cDrawableWidth, cDrawableHeight);
         exit;
 {$ELSE}
         SetScale(cDefaultZoomLevel);
@@ -1323,7 +1418,7 @@ begin
 
         // SDL_WINDOW_RESIZABLE makes the window resizable and
         //  respond to rotation events on mobile devices
-        flags:= SDL_WINDOW_OPENGL or SDL_WINDOW_SHOWN or SDL_WINDOW_RESIZABLE;
+        flags:= SDL_WINDOW_OPENGL or SDL_WINDOW_SHOWN or SDL_WINDOW_RESIZABLE or SDL_WINDOW_ALLOW_HIGHDPI;
 
         {$IFDEF MOBILE}
         if isPhone() then
@@ -1335,23 +1430,22 @@ begin
         if cFullScreen then
             flags:= flags or SDL_WINDOW_FULLSCREEN;
 
-        SDLwindow:= SDL_CreateWindow(PChar('Hedgewars'), x, y, cScreenWidth, cScreenHeight, flags);
+        SDLwindow:= SDL_CreateWindow(PChar('Hedgewars'), x, y, winW, winH, flags);
         end
     // we're toggling
     else if Length(s) = 0 then
         begin
         if cFullScreen then
             begin
-            SDL_SetWindowSize(SDLwindow, cScreenWidth, cScreenHeight);
+            SDL_SetWindowSize(SDLwindow, winW, winH);
             SDL_SetWindowFullscreen(SDLwindow, SDL_WINDOW_FULLSCREEN);
             end
         else
             begin
             SDL_SetWindowFullscreen(SDLwindow, 0);
-            SDL_SetWindowSize(SDLwindow, cScreenWidth, cScreenHeight);
+            SDL_SetWindowSize(SDLwindow, winW, winH);
             SDL_SetWindowPosition(SDLwindow, x, y);
             end;
-        updateViewLimits();
         end;
 
     if SDLCheck(SDLwindow <> nil, 'SDL_CreateWindow', true) then exit;
@@ -1366,6 +1460,7 @@ begin
         end;
     {$ENDIF}
     SetupOpenGL();
+    updateViewLimits();
 
     if reinit then
         begin

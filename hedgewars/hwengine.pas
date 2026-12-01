@@ -177,6 +177,8 @@ var event: TSDL_Event;
     isTerminated: boolean;
     previousGameState: TGameState;
     wheelEvent: boolean;
+    drawW, drawH: LongInt;
+    windowSizeChanged, drawableSizeChanged: boolean;
 begin
     previousGameState:= gsStart;
     isTerminated:= false;
@@ -244,7 +246,7 @@ game to freeze if one online player minimizes Hedgewars. *)
                                 end;
                         SDL_WINDOWEVENT_MAXIMIZED:
                                 cWindowedMaximized:= true;
-                        SDL_WINDOWEVENT_RESIZED:
+                        SDL_WINDOWEVENT_RESIZED, SDL_WINDOWEVENT_SIZE_CHANGED:
                                 begin
                                 cNewScreenWidth:= max(2 * (event.window.data1 div 2), cMinScreenWidth);
                                 cNewScreenHeight:= max(2 * (event.window.data2 div 2), cMinScreenHeight);
@@ -301,28 +303,41 @@ game to freeze if one online player minimizes Hedgewars. *)
         if (CursorMovementX <> 0) or (CursorMovementY <> 0) then
             handlePositionUpdate(CursorMovementX, CursorMovementY);
 
-        if (cScreenResizeDelay <> 0) and (cScreenResizeDelay < RealTicks) and
-           ((cNewScreenWidth <> cScreenWidth) or (cNewScreenHeight <> cScreenHeight)) then
+        if (cScreenResizeDelay <> 0) and (cScreenResizeDelay < RealTicks) then
         begin
             cScreenResizeDelay:= 0;
-            cWindowedWidth:= cNewScreenWidth;
-            cWindowedHeight:= cNewScreenHeight;
-            cScreenWidth:= cWindowedWidth;
-            cScreenHeight:= cWindowedHeight;
+            drawW:= 0; drawH:= 0;
+            if SDLwindow <> nil then
+                SDL_GL_GetDrawableSize(SDLwindow, @drawW, @drawH);
+            windowSizeChanged:= (not cFullScreen) and
+                                ((cNewScreenWidth <> cWindowedWidth) or (cNewScreenHeight <> cWindowedHeight));
+            drawableSizeChanged:= (drawW > 0) and (drawH > 0) and
+                                  ((drawW <> cDrawableWidth) or (drawH <> cDrawableHeight));
+            if windowSizeChanged or drawableSizeChanged then
+            begin
+                if windowSizeChanged then
+                    begin
+                    cWindowedWidth:= cNewScreenWidth;
+                    cWindowedHeight:= cNewScreenHeight;
+                    end;
 
-            ParseCommand('fullscr '+intToStr(LongInt(cFullScreen)), true);
-            if cWindowedMaximized then
-                WriteLnToConsole('window resize: ' + IntToStr(cScreenWidth) + ' x ' + IntToStr(cScreenHeight) + ' (maximized)')
-            else
-                WriteLnToConsole('window resize: ' + IntToStr(cScreenWidth) + ' x ' + IntToStr(cScreenHeight));
-            ScriptOnScreenResize();
-            InitCameraBorders();
-            InitTouchInterface();
-            InitZoom(zoomValue);
-            if cWindowedMaximized then
-                SendIPC('W' + IntToStr(cScreenWidth) + 'x' + IntToStr(cScreenHeight) + 'M')
-            else
-                SendIPC('W' + IntToStr(cScreenWidth) + 'x' + IntToStr(cScreenHeight));
+                ParseCommand('fullscr '+intToStr(LongInt(cFullScreen)), true);
+                if cWindowedMaximized then
+                    WriteLnToConsole('window resize: ' + IntToStr(cWindowWidth) + ' x ' + IntToStr(cWindowHeight) + ' (maximized)')
+                else
+                    WriteLnToConsole('window resize: ' + IntToStr(cWindowWidth) + ' x ' + IntToStr(cWindowHeight));
+                ScriptOnScreenResize();
+                InitCameraBorders();
+                InitTouchInterface();
+                InitZoom(zoomValue);
+                if windowSizeChanged then
+                    begin
+                    if cWindowedMaximized then
+                        SendIPC('W' + IntToStr(cWindowedWidth) + 'x' + IntToStr(cWindowedHeight) + 'M')
+                    else
+                        SendIPC('W' + IntToStr(cWindowedWidth) + 'x' + IntToStr(cWindowedHeight));
+                    end;
+            end;
         end;
 
         CurrTime:= SDL_GetTicks();
@@ -391,6 +406,10 @@ begin
         AddFileLog(inttostr(i) + ': ' + ParamStr(i));
 
     WriteToConsole('Init SDL... ');
+{$IFDEF WINDOWS}
+    SDL_SetHint('SDL_WINDOWS_DPI_AWARENESS', 'permonitorv2');
+    SDL_SetHint('SDL_WINDOWS_DPI_SCALING', '1');
+{$ENDIF}
     if not cOnlyStats then SDLCheck(SDL_Init(SDL_INIT_VIDEO or SDL_INIT_NOPARACHUTE) >= 0, 'SDL_Init', true);
     WriteLnToConsole(msgOK);
     if not cOnlyStats then

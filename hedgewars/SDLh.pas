@@ -189,6 +189,7 @@ const
     SDL_WINDOW_MOUSE_FOCUS   = $00000400;      //*< window has mouse focus */
     SDL_WINDOW_FULLSCREEN_DESKTOP = $00001001; //*< fullscreen as maximed window */
     SDL_WINDOW_FOREIGN       = $00000800;      //*< window not created by SDL */
+    SDL_WINDOW_ALLOW_HIGHDPI = $00002000;      //*< window should be created in high-DPI mode if supported */
 
     SDL_WINDOWPOS_CENTERED_MASK = $2FFF0000;
 
@@ -550,6 +551,7 @@ const
 // https://www.freepascal.org/docs-html/prog/progsu144.html
 
 type
+    PSDL_Float    = ^Single;
     PSDL_Window   = Pointer;
     PSDL_Renderer = Pointer;
     PSDL_Texture  = Pointer;
@@ -1097,6 +1099,9 @@ function  SDL_DestroyWindow(window: PSDL_Window): LongInt; cdecl; external SDLLi
 function  SDL_DestroyRenderer(renderer: PSDL_Renderer): LongInt; cdecl; external SDLLibName;
 procedure SDL_SetWindowPosition(window: PSDL_Window; w, h: LongInt); cdecl; external SDLLibName;
 procedure SDL_SetWindowSize(window: PSDL_Window; w, h: LongInt); cdecl; external SDLLibName;
+procedure SDL_GetWindowSize(window: PSDL_Window; w, h: PLongInt); cdecl; external SDLLibName;
+function  SDL_GetWindowDisplayIndex(window: PSDL_Window): LongInt; cdecl; external SDLLibName;
+function  SDL_GetDisplayDPI(displayIndex: LongInt; ddpi, hdpi, vdpi: PSDL_Float): LongInt; cdecl; external SDLLibName;
 procedure SDL_SetWindowFullscreen(window: PSDL_Window; flags: LongWord); cdecl; external SDLLibName;
 function  SDL_GetCurrentVideoDriver:Pchar; cdecl; external SDLLibName;
 
@@ -1104,6 +1109,7 @@ function  SDL_GL_CreateContext(window: PSDL_Window): PSDL_GLContext; cdecl; exte
 procedure SDL_GL_DeleteContext(context: PSDL_GLContext); cdecl; external SDLLibName;
 procedure SDL_GL_SwapWindow(window: PSDL_Window); cdecl; external SDLLibName;
 function  SDL_GL_SetSwapInterval(interval: LongInt): LongInt; cdecl; external SDLLibName;
+procedure SDL_GL_GetDrawableSize(window: PSDL_Window; w, h: PLongInt); cdecl; external SDLLibName;
 
 procedure SDL_VideoQuit; cdecl; external SDLLibName;
 function  SDL_GetNumVideoDisplays: LongInt; cdecl; external SDLLibName;

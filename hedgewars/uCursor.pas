@@ -15,8 +15,12 @@ implementation
 
 uses SDLh, uVariables, uTypes;
 
+var CursorDeltaFracX, CursorDeltaFracY: real;
+
 procedure init;
 begin
+    CursorDeltaFracX:= 0.0;
+    CursorDeltaFracY:= 0.0;
     SDL_ShowCursor(SDL_DISABLE);
     resetPosition();
 {$IFNDEF USE_TOUCH_INTERFACE}
@@ -28,7 +32,7 @@ procedure resetPosition;
 begin
     if GameType = gmtRecord then
         exit;
-    SDL_WarpMouse(cScreenWidth div 2, cScreenHeight div 2);
+    SDL_WarpMouse(cWindowWidth div 2, cWindowHeight div 2);
     resetPositionDelta();
 end;
 
@@ -39,9 +43,24 @@ begin
 end;
 
 procedure updatePositionDelta(xrel, yrel: LongInt);
+var dx, dy: LongInt;
 begin
-    CursorPointDelta.X:= CursorPointDelta.X + xrel;
-    CursorPointDelta.Y:= CursorPointDelta.Y + yrel;
+    if cMouseScale = 1.0 then
+        begin
+        CursorPointDelta.X:= CursorPointDelta.X + xrel;
+        CursorPointDelta.Y:= CursorPointDelta.Y + yrel;
+        end
+    else
+        begin
+        CursorDeltaFracX:= CursorDeltaFracX + xrel * cMouseScale;
+        CursorDeltaFracY:= CursorDeltaFracY + yrel * cMouseScale;
+        dx:= trunc(CursorDeltaFracX);
+        dy:= trunc(CursorDeltaFracY);
+        CursorDeltaFracX:= CursorDeltaFracX - dx;
+        CursorDeltaFracY:= CursorDeltaFracY - dy;
+        CursorPointDelta.X:= CursorPointDelta.X + dx;
+        CursorPointDelta.Y:= CursorPointDelta.Y + dy;
+        end;
 end;
 
 procedure updatePosition();
