@@ -20,14 +20,21 @@
 
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPixmap>
 
 #include "hwform.h"
 
 ItemNum::ItemNum(const QImage& im, const QImage& img, QWidget* parent,
                  unsigned char min, unsigned char max)
+    : ItemNum(QIcon(QPixmap::fromImage(im)), QIcon(QPixmap::fromImage(img)),
+              parent, min, max) {}
+
+ItemNum::ItemNum(const QIcon& im, const QIcon& img, QWidget* parent,
+                 unsigned char min, unsigned char max)
     : QFrame(parent),
       m_im(im),
       m_img(img),
+      m_itemSize(im.availableSizes().value(0, QSize(25, 35))),
       infinityState(false),
       nonInteractive(false),
       minItems(min),
@@ -89,6 +96,21 @@ void ItemNum::wheelEvent(QWheelEvent* event) {
 
 QSize ItemNum::sizeHint() const { return QSize((maxItems + 1) * 12, 32); }
 
+void ItemNum::paintItems(QPainter& painter, bool fitToWidth) const {
+  if (numItems <= 0) return;
+  const QPixmap pix = (enabled ? m_im : m_img).pixmap(m_itemSize, devicePixelRatioF());
+  const int yOffset =
+      (height() > m_itemSize.height()) ? (height() - m_itemSize.height()) / 2 : 0;
+  const int spanWidth = width() - 38;
+  for (int i = 0; i < numItems; i++) {
+    const int x = (fitToWidth && numItems > 1)
+                      ? (i * spanWidth) / (numItems - 1)
+                      : 11 * i;
+    QRect target(x, yOffset + (i % 2), m_itemSize.width(), m_itemSize.height());
+    painter.drawPixmap(target, pix);
+  }
+}
+
 void ItemNum::paintEvent(QPaintEvent* event) {
   Q_UNUSED(event);
 
@@ -103,15 +125,7 @@ void ItemNum::paintEvent(QPaintEvent* event) {
                         QImage(QStringLiteral(":/res/infinitygrey.png")));
     }
   } else {
-    const QImage& img = enabled ? m_im : m_img;
-    const QSize itemSize = img.deviceIndependentSize().toSize();
-    const int yOffset =
-        (height() > itemSize.height()) ? (height() - itemSize.height()) / 2 : 0;
-    for (int i = 0; i < numItems; i++) {
-      QRect target(11 * i, yOffset + (i % 2), itemSize.width(),
-                   itemSize.height());
-      painter.drawImage(target, img);
-    }
+    paintItems(painter, false);
   }
 }
 

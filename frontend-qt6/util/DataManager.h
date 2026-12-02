@@ -26,6 +26,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QIcon>
 #include <QStringList>
 
 class GameStyleModel;
@@ -123,6 +124,12 @@ class DataManager : public QObject {
   static QString safeFileName(QString fileName);
 
   static bool ensureFileExists(const QString& fileName);
+
+  /// Loads a QIcon registering both 1x and @2x HiDPI variants if present.
+  static QIcon loadHiDpiIcon(const QString& path);
+
+  /// Adds both 1x and @2x HiDPI variants of path to an existing QIcon.
+  static void addHiDpiIcon(QIcon& icon, const QString& path);
 
  public Q_SLOTS:
   /// Reloads data from storage.

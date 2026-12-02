@@ -136,7 +136,7 @@ class HWMapContainer : public QWidget {
   QPointer<QLabel> seedLabel;
   int hhLimit;
   int templateFilter;
-  QPixmap hhSmall;
+  QIcon hhSmall;
   QPointer<QLabel> lblFilter;
   QPointer<QComboBox> cbTemplateFilter;
   QPointer<QLabel> maze_size_label;

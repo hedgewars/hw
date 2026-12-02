@@ -143,8 +143,8 @@ HWForm::HWForm(QWidget *parent, const QString &styleSheet)
   this->setStyleSheet(styleSheet);
 
   QIcon *hwIcon = new QIcon();
-  hwIcon->addFile(QStringLiteral(":/res/hh_small.png"));
-  hwIcon->addFile(QStringLiteral(":/res/hh24x24.png"));
+  DataManager::addHiDpiIcon(*hwIcon, QStringLiteral(":/res/hh_small.png"));
+  DataManager::addHiDpiIcon(*hwIcon, QStringLiteral(":/res/hh24x24.png"));
   hwIcon->addFile(QStringLiteral(":/res/teamicon.png"));
   hwIcon->addFile(QStringLiteral(":/res/teamicon2.png"));
 

@@ -17,7 +17,9 @@
  */
 
 #include <QFrame>
+#include <QIcon>
 #include <QImage>
+#include <QSize>
 
 #ifndef _ITEM_NUM_INCLUDED
 #define _ITEM_NUM_INCLUDED
@@ -32,13 +34,17 @@ class ItemNum : public QFrame {
   void setItemsNum(const unsigned char num);
 
  protected:
-  QImage m_im;
-  QImage m_img;
+  QIcon m_im;
+  QIcon m_img;
+  QSize m_itemSize;
   bool infinityState;
   bool enabled;
 
   ItemNum(const QImage& im, const QImage& img, QWidget* parent,
           unsigned char min = 2, unsigned char max = 8);
+  ItemNum(const QIcon& im, const QIcon& img, QWidget* parent,
+          unsigned char min = 2, unsigned char max = 8);
+  void paintItems(QPainter& painter, bool fitToWidth = false) const;
   virtual QSize sizeHint() const;
   virtual ~ItemNum() = 0;
 

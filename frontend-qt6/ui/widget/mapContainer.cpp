@@ -42,6 +42,7 @@
 #include <QUuid>
 #include <QVBoxLayout>
 
+#include "DataManager.h"
 #include "HWApplication.h"
 #include "ThemeModel.h"
 #include "hwconsts.h"
@@ -66,7 +67,7 @@ HWMapContainer::HWMapContainer(QWidget *parent)
   m_withoutDLC = false;
   m_missingMap = false;
 
-  hhSmall.load(QStringLiteral(":/res/hh_small.png"));
+  hhSmall = DataManager::loadHiDpiIcon(QStringLiteral(":/res/hh_small.png"));
   hhLimit = 18;
   templateFilter = 0;
   m_master = true;
@@ -413,27 +414,31 @@ void HWMapContainer::addInfoToPreview(const QPixmap &image) {
 void HWMapContainer::addInfoToPreview(const QPixmap &image,
                                       const QLinearGradient &linearGrad,
                                       bool drawHHLimit) {
-  QPixmap finalImage = QPixmap(image.size());
+  const qreal dpr = qMax<qreal>(1.0, mapPreview->devicePixelRatioF());
+  const QSize logicalSize = image.deviceIndependentSize().toSize();
+  QPixmap finalImage((QSizeF(logicalSize) * dpr).toSize());
+  finalImage.setDevicePixelRatio(dpr);
   QPainter p(&finalImage);
 
-  p.fillRect(finalImage.rect(), linearGrad);
-  p.drawPixmap(finalImage.rect(), image);
+  const QRect logicalRect(QPoint(0, 0), logicalSize);
+  p.fillRect(logicalRect, linearGrad);
+  p.drawPixmap(logicalRect, image);
 
   if (drawHHLimit) {
     p.setPen(QColor(0xff, 0xcc, 0x00));
     p.setBrush(QColor(0, 0, 0));
     p.setFont(QFont(QStringLiteral("MS Shell Dlg"), 10));
 
-    const QSize hhSize = hhSmall.deviceIndependentSize().toSize();
-    p.drawRect(finalImage.rect().width() - hhSize.width() - 28, 3, 40, 20);
+    const QSize hhSize = hhSmall.availableSizes().value(0, QSize(15, 15));
+    p.drawRect(logicalRect.width() - hhSize.width() - 28, 3, 40, 20);
 
     QString text =
         (hhLimit > 0) ? QString::number(hhLimit) : QStringLiteral("?");
-    p.drawText(finalImage.rect().width() - hhSize.width() - 14 -
+    p.drawText(logicalRect.width() - hhSize.width() - 14 -
                    (hhLimit > 9 ? 10 : 0),
                18, text);
-    p.drawPixmap(finalImage.rect().width() - hhSize.width() - 5, 5,
-                 hhSize.width(), hhSize.height(), hhSmall);
+    p.drawPixmap(logicalRect.width() - hhSize.width() - 5, 5,
+                 hhSmall.pixmap(hhSize, dpr));
   }
 
   // Set the map preview image. Make sure it is always colored the same,
@@ -442,7 +447,7 @@ void HWMapContainer::addInfoToPreview(const QPixmap &image,
   mapPreviewIcon.addPixmap(finalImage, QIcon::Normal);
   mapPreviewIcon.addPixmap(finalImage, QIcon::Disabled);
   mapPreview->setIcon(mapPreviewIcon);
-  mapPreview->setIconSize(finalImage.size());
+  mapPreview->setIconSize(logicalSize);
 }
 
 void HWMapContainer::askForGeneratedPreview() {

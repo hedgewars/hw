@@ -28,6 +28,7 @@
 #include <QColor>
 #include <QFileInfo>
 #include <QMap>
+#include <QPixmap>
 #include <QSettings>
 #include <QStandardItemModel>
 #include <QStringList>
@@ -264,4 +265,29 @@ bool DataManager::ensureFileExists(const QString &fileName) {
     return tmpfile.open(QFile::WriteOnly);
   else
     return true;
+}
+
+QIcon DataManager::loadHiDpiIcon(const QString &path) {
+  QIcon icon;
+  addHiDpiIcon(icon, path);
+  return icon;
+}
+
+void DataManager::addHiDpiIcon(QIcon &icon, const QString &path) {
+  const QPixmap pix1x(path);
+  if (!pix1x.isNull()) icon.addPixmap(pix1x);
+
+  const QFileInfo fi(path);
+  const QString suffix = fi.suffix();
+  const QString hiDpiFileName =
+      suffix.isEmpty() ? fi.completeBaseName() + QStringLiteral("@2x")
+                       : fi.completeBaseName() + QStringLiteral("@2x.") + suffix;
+  const QString hiDpiPath = fi.dir().filePath(hiDpiFileName);
+  if (QFile::exists(hiDpiPath)) {
+    QPixmap pix2x(hiDpiPath);
+    if (!pix2x.isNull()) {
+      pix2x.setDevicePixelRatio(2.0);
+      icon.addPixmap(pix2x);
+    }
+  }
 }

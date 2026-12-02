@@ -29,6 +29,7 @@ class CHedgehogerWidget : public ItemNum {
 
  public:
   CHedgehogerWidget(const QImage& im, const QImage& img, QWidget* parent);
+  CHedgehogerWidget(const QIcon& im, const QIcon& img, QWidget* parent);
   virtual ~CHedgehogerWidget();
   unsigned char getHedgehogsNum() const;
   void setHHNum(unsigned int num);
