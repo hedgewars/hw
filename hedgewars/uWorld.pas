@@ -1057,10 +1057,11 @@ end;
 
 
 procedure RenderTeamsHealth;
-var t, i, h, v, smallScreenOffset, TeamHealthBarWidth : LongInt;
+var t, i, h, v, smallScreenOffset, TeamHealthBarWidth, sepX : LongInt;
     r: TSDL_Rect;
     highlight: boolean;
     hasVisibleHog: boolean;
+    sepAlpha: Byte;
     htex: PTexture;
 begin
 if VisibleTeamsCount * 20 > Longword(cScreenHeight) div 7 then  // take up less screen on small displays
@@ -1068,9 +1069,18 @@ if VisibleTeamsCount * 20 > Longword(cScreenHeight) div 7 then  // take up less 
     SetScale(1.5);
     smallScreenOffset:= cScreenHeight div 6;
     if VisibleTeamsCount * 100 > Longword(cScreenHeight) then
+        begin
+        sepAlpha:= $80;
         Tint($FF,$FF,$FF,$80);
+        end
+    else
+        sepAlpha:= $FF;
     end
-else smallScreenOffset:= 0;
+else
+    begin
+    smallScreenOffset:= 0;
+    sepAlpha:= $FF;
+    end;
 v:= 0; // for updating VisibleTeamsCount
 for t:= 0 to Pred(TeamsCount) do
     with TeamsArray[t]^ do
@@ -1108,27 +1118,40 @@ for t:= 0 to Pred(TeamsCount) do
         // draw team health bar
         r.x:= 0;
         r.y:= 0;
-        r.w:= 2 + TeamHealthBarWidth;
+        r.w:= max(2, 1 + TeamHealthBarWidth);
         r.h:= htex^.h;
         DrawTextureFromRect(14, cScreenHeight + DrawHealthY + smallScreenOffset, @r, htex);
 
         // draw health bar's right border
-        inc(r.x, cTeamHealthWidth + 2);
+        r.x:= cTeamHealthWidth + 2;
         r.w:= 3;
         DrawTextureFromRect(TeamHealthBarWidth + 15, cScreenHeight + DrawHealthY + smallScreenOffset, @r, htex);
 
         // draw hedgehog health separators in team health bar
         h:= 0;
         if not hasGone then
+            begin
+            r.y:= cScreenHeight + DrawHealthY + smallScreenOffset + 2;
+            r.w:= 1;
+            r.h:= htex^.h - 4;
             for i:= 0 to cMaxHHIndex do
                 begin
                 inc(h, Hedgehogs[i].HealthBarHealth);
                 if (h < TeamHealthBarHealth) and (Hedgehogs[i].HealthBarHealth > 0) then
+                    begin
+                    sepX:= 16 + h * TeamHealthBarWidth div TeamHealthBarHealth;
+                    r.x:= sepX;
                     if (IsTooDarkToRead(Clan^.Color)) then
-                        DrawTexture(15 + h * TeamHealthBarWidth div TeamHealthBarHealth, cScreenHeight + DrawHealthY + smallScreenOffset + 1, SpritesData[sprSlider].Texture)
+                        DrawRect(r, $FF, $FF, $FF, sepAlpha, true)
                     else
-                        DrawTexture(15 + h * TeamHealthBarWidth div TeamHealthBarHealth, cScreenHeight + DrawHealthY + smallScreenOffset + 1, SpritesData[sprSliderInverted].Texture);
+                        DrawRect(r, $00, $00, $10, sepAlpha, true);
+                    end;
                 end;
+            if highlight then
+                Tint(Clan^.Color shl 8 or $FF)
+            else if sepAlpha <> $FF then
+                Tint($FF, $FF, $FF, sepAlpha);
+            end;
 
         // draw Lua value, if set
         if (hasLuaTeamValue) then

@@ -310,6 +310,14 @@ else
     end;
 
 ResetVertexArrays(Surface2TexScaled);
+if (scaleFactor > 0.0) and (scaleFactor <> 1.0) then
+    with Surface2TexScaled^ do
+        begin
+        vb[1].X:= surf^.w / scaleFactor;
+        vb[2].X:= vb[1].X;
+        vb[2].Y:= surf^.h / scaleFactor;
+        vb[3].Y:= vb[2].Y;
+        end;
 
 if SDL_MustLock(surf) then
     SDL_UnlockSurface(surf);

@@ -913,7 +913,7 @@ end;
 
 procedure DrawTextureFromRectDir(X, Y, W, H: LongInt; r: PSDL_Rect; SourceTexture: PTexture; Dir: LongInt);
 var _l, _r, _t, _b: real;
-    xw, yh: LongInt;
+    xw, yh: GLfloat;
 begin
 if (SourceTexture^.h = 0) or (SourceTexture^.w = 0) then
     exit;
@@ -945,7 +945,7 @@ _b:= (r^.y + r^.h) / SourceTexture^.h * SourceTexture^.ry;
 
 
 xw:= X + W;
-yh:= Y + H;
+yh:= Y + H * (SourceTexture^.vb[2].Y / SourceTexture^.h);
 
 VertexBuffer[0].X:= X;
 VertexBuffer[0].Y:= Y;

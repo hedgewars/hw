@@ -57,11 +57,11 @@ end;
 
 procedure DrawRoundRectScaled(rect: PSDL_Rect; BorderColor, FillColor: Longword; Surface: PSDL_Surface; Clear: boolean; border: LongInt);
 var r: TSDL_Rect;
-    halfBorder: LongInt;
+    rim: LongInt;
 begin
     if border < 2 then
         border:= 2;
-    halfBorder:= border div 2;
+    rim:= (border + 1) div 2;
     r:= rect^;
     if Clear then
         SDL_FillRect(Surface, @r, SDL_MapRGBA(Surface^.format, 0, 0, 0, 0));
@@ -69,22 +69,22 @@ begin
     BorderColor:= SDL_MapRGB(Surface^.format, BorderColor shr 16, BorderColor shr 8, BorderColor and $FF);
     FillColor:= SDL_MapRGB(Surface^.format, FillColor shr 16, FillColor shr 8, FillColor and $FF);
 
-    r.y:= rect^.y + halfBorder;
-    r.h:= rect^.h - border;
+    r.y:= rect^.y + rim;
+    r.h:= rect^.h - rim * 2;
     SDL_FillRect(Surface, @r, BorderColor);
-    r.x:= rect^.x + halfBorder;
-    r.w:= rect^.w - border;
+    r.x:= rect^.x + rim;
+    r.w:= rect^.w - rim * 2;
     r.y:= rect^.y;
     r.h:= rect^.h;
     SDL_FillRect(Surface, @r, BorderColor);
     r.x:= rect^.x + border;
-    r.y:= rect^.y + halfBorder;
+    r.y:= rect^.y + rim;
     r.w:= rect^.w - border * 2;
-    r.h:= rect^.h - border;
+    r.h:= rect^.h - rim * 2;
     SDL_FillRect(Surface, @r, FillColor);
-    r.x:= rect^.x + halfBorder;
+    r.x:= rect^.x + rim;
     r.y:= rect^.y + border;
-    r.w:= rect^.w - border;
+    r.w:= rect^.w - rim * 2;
     r.h:= rect^.h - border * 2;
     SDL_FillRect(Surface, @r, FillColor);
 end;
