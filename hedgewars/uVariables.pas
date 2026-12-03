@@ -126,6 +126,7 @@ var
     cMineDudPercent : LongWord;
     cTemplateFilter : LongInt;
     cFeatureSize    : LongInt;
+    cPreviewScale   : LongInt;
     cMapGen         : TMapGen;
     cRopePercent    : LongWord;
     cRopeNodeStep   : LongWord;
@@ -2982,6 +2983,7 @@ begin
     cMineDudPercent     := 0;
     cTemplateFilter     := 0;
     cFeatureSize        := 12;
+    cPreviewScale       := 1;
     cMapGen             := mgRandom;
     cHedgehogTurnTime   := 45000;
     cMinesTime          := 3000;

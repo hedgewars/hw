@@ -424,7 +424,10 @@ void HWMapContainer::addInfoToPreview(const QPixmap &image,
 
   const QRect logicalRect(QPoint(0, 0), logicalSize);
   p.fillRect(logicalRect, linearGrad);
+  p.setRenderHint(QPainter::SmoothPixmapTransform,
+                  image.devicePixelRatioF() > dpr);
   p.drawPixmap(logicalRect, image);
+  p.setRenderHint(QPainter::SmoothPixmapTransform, false);
 
   if (drawHHLimit) {
     p.setRenderHint(QPainter::Antialiasing, true);
@@ -461,8 +464,10 @@ void HWMapContainer::askForGeneratedPreview() {
   connect(pMap, &HWMap::HHLimitReceived, this, &HWMapContainer::setHHLimit);
   connect(pMap, &QObject::destroyed, this,
           &HWMapContainer::onPreviewMapDestroyed);
+  const int previewScale = (mapPreview->devicePixelRatioF() > 1.0) ? 2 : 1;
   pMap->getImage(m_seed, getTemplateFilter(), get_mapgen(), getMazeSize(),
-                 getDrawnMapData(), m_script, m_scriptparam, m_mapFeatureSize);
+                 getDrawnMapData(), m_script, m_scriptparam, m_mapFeatureSize,
+                 previewScale);
 
   setHHLimit(0);
 

@@ -782,6 +782,11 @@ begin
 cFeatureSize:= StrToInt(s)
 end;
 
+procedure chPreviewScale(var s: shortstring);
+begin
+cPreviewScale:= max(1, min(2, StrToInt(s)))
+end;
+
 procedure chInactDelay(var s: shortstring);
 begin
 cInactDelay:= StrToInt(s)
@@ -1019,6 +1024,7 @@ begin
     RegisterVariable('mapgen'  , @chMapGen        , false);
     RegisterVariable('maze_size',@chTemplateFilter, false);
     RegisterVariable('feature_size',@chFeatureSize, false);
+    RegisterVariable('preview_scale',@chPreviewScale, false);
     RegisterVariable('delay'   , @chInactDelay    , false);
     RegisterVariable('ready'   , @chReadyDelay    , false);
     RegisterVariable('casefreq', @chCaseFactor    , false);

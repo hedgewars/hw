@@ -44,7 +44,7 @@ class HWMap : public TCPBase {
   virtual ~HWMap();
   void getImage(const QString &seed, int templateFilter, MapGenerator mapgen,
                 int maze_size, const QByteArray &drawMapData, QString &script,
-                QString &scriptparam, int feature_size);
+                QString &scriptparam, int feature_size, int previewScale = 1);
   bool couldBeRemoved();
 
  protected:
@@ -64,6 +64,7 @@ class HWMap : public TCPBase {
   MapGenerator m_mapgen;
   int m_maze_size;  // going to try and deprecate this one
   int m_feature_size;
+  int m_previewScale;
   QByteArray m_drawMapData;
 
  private Q_SLOTS:

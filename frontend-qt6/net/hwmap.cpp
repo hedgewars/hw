@@ -20,8 +20,6 @@
 #include "hwmap.h"
 
 #include <QBitmap>
-#include <QLinearGradient>
-#include <QPainter>
 
 #include "hwconsts.h"
 
@@ -30,6 +28,7 @@ HWMap::HWMap(QObject *parent) : TCPBase(false, false, parent) {
   m_mapgen = MAPGEN_REGULAR;
   m_maze_size = 0;
   m_feature_size = 50;
+  m_previewScale = 1;
 }
 
 HWMap::~HWMap() {}
@@ -38,7 +37,8 @@ bool HWMap::couldBeRemoved() { return !m_hasStarted; }
 
 void HWMap::getImage(const QString &seed, int filter, MapGenerator mapgen,
                      int maze_size, const QByteArray &drawMapData,
-                     QString &script, QString &scriptparam, int feature_size) {
+                     QString &script, QString &scriptparam, int feature_size,
+                     int previewScale) {
   m_seed = seed;
   m_script = script;
   m_scriptparam = scriptparam;
@@ -46,6 +46,7 @@ void HWMap::getImage(const QString &seed, int filter, MapGenerator mapgen,
   m_mapgen = mapgen;
   m_maze_size = maze_size;
   m_feature_size = feature_size;
+  m_previewScale = previewScale;
   if (mapgen == MAPGEN_DRAWN) m_drawMapData = drawMapData;
   Start(true);
 }
@@ -64,45 +65,43 @@ QStringList HWMap::getArguments() {
 }
 
 void HWMap::onClientDisconnect() {
-  QLinearGradient linearGrad(QPoint(128, 0), QPoint(128, 128));
-  linearGrad.setColorAt(1, QColor(0, 0, 192));
-  linearGrad.setColorAt(0, QColor(66, 115, 225));
-
   if (readbuffer.size() == 128 * 32 + 1) {
     quint8 *buf = (quint8 *)readbuffer.constData();
     QImage im(buf, 256, 128, QImage::Format_Mono);
     im.setColorCount(2);
 
     QPixmap px(QSize(256, 128));
-    QPixmap pxres(px.size());
-    QPainter p(&pxres);
-
     px.fill(Qt::yellow);
     QBitmap bm = QBitmap::fromImage(im);
     px.setMask(bm);
 
-    p.fillRect(pxres.rect(), linearGrad);
-    p.drawPixmap(0, 0, px);
-
     Q_EMIT HHLimitReceived(buf[128 * 32]);
     Q_EMIT ImageReceived(px);
-  } else if (readbuffer.size() == 128 * 256 + 1) {
-    QVector<QRgb> colorTable;
-    colorTable.resize(256);
+    return;
+  }
+
+  int alphaScale = 0;
+  if (readbuffer.size() == 128 * 256 + 1)
+    alphaScale = 1;
+  else if (readbuffer.size() == 256 * 512 + 1)
+    alphaScale = 2;
+
+  if (alphaScale > 0) {
+    const int width = 256 * alphaScale;
+    const int height = 128 * alphaScale;
+    const int pixelCount = width * height;
+
+    QVector<QRgb> colorTable(256);
     for (int i = 0; i < 256; ++i) colorTable[i] = qRgba(255, 255, 0, i);
 
-    const quint8 *buf = (const quint8 *)readbuffer.constData();
-    QImage im(buf, 256, 128, QImage::Format_Indexed8);
+    const quint8 *buf = reinterpret_cast<const quint8 *>(readbuffer.constData());
+    QImage im(buf, width, height, QImage::Format_Indexed8);
     im.setColorTable(colorTable);
 
     QPixmap px = QPixmap::fromImage(im, Qt::ColorOnly);
-    QPixmap pxres(px.size());
-    QPainter p(&pxres);
+    px.setDevicePixelRatio(alphaScale);
 
-    p.fillRect(pxres.rect(), linearGrad);
-    p.drawPixmap(0, 0, px);
-
-    Q_EMIT HHLimitReceived(buf[128 * 256]);
+    Q_EMIT HHLimitReceived(buf[pixelCount]);
     Q_EMIT ImageReceived(px);
   }
 }
@@ -112,6 +111,8 @@ void HWMap::SendToClientFirst() {
   SendIPC(QStringLiteral("e$template_filter %1").arg(templateFilter).toUtf8());
   SendIPC(QStringLiteral("e$mapgen %1").arg(m_mapgen).toUtf8());
   SendIPC(QStringLiteral("e$feature_size %1").arg(m_feature_size).toUtf8());
+  if (m_previewScale > 1)
+    SendIPC(QStringLiteral("e$preview_scale %1").arg(m_previewScale).toUtf8());
   if (!m_script.isEmpty()) {
     SendIPC(QStringLiteral("escript Scripts/Multiplayer/%1.lua")
                 .arg(m_script)

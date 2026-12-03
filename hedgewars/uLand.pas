@@ -28,6 +28,7 @@ procedure DrawBottomBorder;
 procedure GenMap;
 procedure GenPreview(out Preview: TPreview);
 procedure GenPreviewAlpha(out Preview: TPreviewAlpha);
+procedure GenPreviewAlphaScaled(Preview: Pointer; pw, ph: LongInt);
 
 implementation
 uses uConsole, uStore, uRandom, uLandObjects, uIO, uLandTexture,
@@ -971,8 +972,7 @@ if (WorldEdge <> weNone) and (not hasBorder) then
 ScriptSetMapGlobals;
 end;
 
-procedure GenPreview(out Preview: TPreview);
-var rh, rw, ox, oy, x, y, xx, yy, t, bit, cbit, lh, lw: LongInt;
+procedure PreparePreviewLand(out rh, rw, ox, oy: LongInt);
 begin
     WriteLnToConsole('Generating preview...');
     case cMapGen of
@@ -980,7 +980,7 @@ begin
         mgMaze: GenerateMazeLand(cFeatureSize, cSeed, SelectTemplate, PathPrefix);
         mgPerlin: begin ResizeLand(4096,2048); GenPerlin; end;
         mgDrawn: begin GenDrawnMap; end;
-        mgForts: MakeFortsPreview();
+        mgForts: MakeFortsPreview;
         mgWfc: GenerateWfcTemplatedLand(cFeatureSize, cSeed, SelectTemplate, PathPrefix);
     else
         OutError('Unknown mapgen', true);
@@ -999,7 +999,7 @@ begin
         rh:= LAND_HEIGHT;
         rw:= LAND_WIDTH
         end;
-    ox:= 0;
+
     if rw < rh*2 then
         begin
         rw:= rh*2;
@@ -1008,6 +1008,12 @@ begin
 
     ox:= (rw-LAND_WIDTH) div 2;
     oy:= rh-LAND_HEIGHT;
+end;
+
+procedure GenPreview(out Preview: TPreview);
+var rh, rw, ox, oy, x, y, xx, yy, t, bit, cbit, lh, lw: LongInt;
+begin
+    PreparePreviewLand(rh, rw, ox, oy);
 
     lh:= rh div 128;
     lw:= rw div 32;
@@ -1031,50 +1037,17 @@ begin
 end;
 
 
-procedure GenPreviewAlpha(out Preview: TPreviewAlpha);
+procedure GenPreviewAlphaScaled(Preview: Pointer; pw, ph: LongInt);
 var rh, rw, ox, oy, x, y, xx, yy, t, lh, lw: LongInt;
+    buf: PByteArray;
 begin
-    WriteLnToConsole('Generating preview...');
-    case cMapGen of
-        mgRandom: GenerateOutlineTemplatedLand(cFeatureSize, cSeed, SelectTemplate, PathPrefix);
-        mgMaze: GenerateMazeLand(cFeatureSize, cSeed, SelectTemplate, PathPrefix);
-        mgPerlin: begin ResizeLand(4096,2048); GenPerlin; end;
-        mgDrawn: begin GenDrawnMap; end;
-        mgForts: MakeFortsPreview;
-        mgWfc: GenerateWfcTemplatedLand(cFeatureSize, cSeed, SelectTemplate, PathPrefix);
-    else
-        OutError('Unknown mapgen', true);
-    end;
+    PreparePreviewLand(rh, rw, ox, oy);
+    buf:= PByteArray(Preview);
 
-    ScriptSetMapGlobals;
-
-
-    // strict scaling needed here since preview assumes a rectangle
-    if (cMapGen <> mgDrawn) then
-        begin
-        rh:= max(LAND_HEIGHT, 2048);
-        rw:= max(LAND_WIDTH, 4096);
-        end
-    else
-        begin
-        rh:= LAND_HEIGHT;
-        rw:= LAND_WIDTH
-        end;
-
-    ox:= 0;
-    if rw < rh*2 then
-        begin
-        rw:= rh*2;
-        end;
-    if rh < rw div 2 then rh:= rw * 2;
-
-    ox:= (rw-LAND_WIDTH) div 2;
-    oy:= rh-LAND_HEIGHT;
-
-    lh:= rh div 128;
-    lw:= rw div 256;
-    for y:= 0 to 127 do
-        for x:= 0 to 255 do
+    lh:= max(1, rh div ph);
+    lw:= max(1, rw div pw);
+    for y:= 0 to ph - 1 do
+        for x:= 0 to pw - 1 do
             begin
             t:= 0;
 
@@ -1084,8 +1057,13 @@ begin
                         and (LandGet(yy, xx) <> 0) then
                         inc(t);
 
-            Preview[y, x]:= t * 255 div (lh * lw);
+            buf^[y * pw + x]:= t * 255 div (lh * lw);
             end;
+end;
+
+procedure GenPreviewAlpha(out Preview: TPreviewAlpha);
+begin
+    GenPreviewAlphaScaled(@Preview[0, 0], 256, 128);
 end;
 
 procedure chLandCheck(var s: shortstring);

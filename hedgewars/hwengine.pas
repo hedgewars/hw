@@ -626,9 +626,6 @@ end;
 procedure GenLandPreview;
 {$IFDEF MOBILE}
 var Preview: TPreview;
-{$ELSE}
-var Preview: TPreviewAlpha;
-{$ENDIF}
 begin
     initEverything(false);
 
@@ -639,11 +636,7 @@ begin
         if checkFails(InitStepsFlags = cifRandomize, 'Some parameters not set (flags = ' + inttostr(InitStepsFlags) + ')', true) then exit;
 
         ScriptOnPreviewInit;
-    {$IFDEF MOBILE}
         GenPreview(Preview);
-    {$ELSE}
-        GenPreviewAlpha(Preview);
-    {$ENDIF}
         WriteLnToConsole('Sending preview...');
         SendIPCRaw(@Preview, sizeof(Preview));
         SendIPCRaw(@MaxHedgehogs, sizeof(byte));
@@ -652,6 +645,34 @@ begin
 
     freeEverything(false);
 end;
+{$ELSE}
+var PreviewBuf: Pointer;
+    pw, ph, bufSize: LongInt;
+begin
+    initEverything(false);
+
+    InitIPC;
+    if allOK then
+    begin
+        IPCWaitPongEvent;
+        if checkFails(InitStepsFlags = cifRandomize, 'Some parameters not set (flags = ' + inttostr(InitStepsFlags) + ')', true) then exit;
+
+        ScriptOnPreviewInit;
+        pw:= 256 * cPreviewScale;
+        ph:= 128 * cPreviewScale;
+        bufSize:= pw * ph;
+        PreviewBuf:= GetMem(bufSize);
+        GenPreviewAlphaScaled(PreviewBuf, pw, ph);
+        WriteLnToConsole('Sending preview...');
+        SendIPCRaw(PreviewBuf, bufSize);
+        FreeMem(PreviewBuf, bufSize);
+        SendIPCRaw(@MaxHedgehogs, sizeof(byte));
+        WriteLnToConsole('Preview sent, disconnect');
+    end;
+
+    freeEverything(false);
+end;
+{$ENDIF}
 
 {$IFNDEF PAS2C}
 // Write backtrace to console and log when an unhandled exception occurred
