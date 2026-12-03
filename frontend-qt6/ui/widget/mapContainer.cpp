@@ -34,6 +34,7 @@
 #include <QListWidgetItem>
 #include <QMessageBox>
 #include <QPainter>
+#include <QPen>
 #include <QPushButton>
 #include <QRandomGenerator>
 #include <QSlider>
@@ -419,18 +420,22 @@ void HWMapContainer::addInfoToPreview(const QPixmap &image,
   QPixmap finalImage((QSizeF(logicalSize) * dpr).toSize());
   finalImage.setDevicePixelRatio(dpr);
   QPainter p(&finalImage);
+  p.setRenderHint(QPainter::SmoothPixmapTransform, true);
 
   const QRect logicalRect(QPoint(0, 0), logicalSize);
   p.fillRect(logicalRect, linearGrad);
   p.drawPixmap(logicalRect, image);
 
   if (drawHHLimit) {
-    p.setPen(QColor(0xff, 0xcc, 0x00));
+    p.setRenderHint(QPainter::Antialiasing, true);
+    p.setPen(QPen(QColor(0xff, 0xcc, 0x00), 1, Qt::SolidLine, Qt::SquareCap,
+                  Qt::MiterJoin));
     p.setBrush(QColor(0, 0, 0));
     p.setFont(QFont(QStringLiteral("MS Shell Dlg"), 10));
 
     const QSize hhSize = hhSmall.availableSizes().value(0, QSize(15, 15));
-    p.drawRect(logicalRect.width() - hhSize.width() - 28, 3, 40, 20);
+    p.drawRect(QRectF(logicalRect.width() - hhSize.width() - 28 + 0.5, 3.5, 40,
+                      20));
 
     QString text =
         (hhLimit > 0) ? QString::number(hhLimit) : QStringLiteral("?");
