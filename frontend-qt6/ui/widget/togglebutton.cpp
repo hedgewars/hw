@@ -19,6 +19,9 @@
 
 #include "togglebutton.h"
 
+#include <QStyleOptionButton>
+#include <QStylePainter>
+
 ToggleButtonWidget::ToggleButtonWidget(QWidget *parent, const QString &img)
     : QPushButton(parent) {
   setCheckable(true);
@@ -55,6 +58,16 @@ ToggleButtonWidget::ToggleButtonWidget(QWidget *parent, const QString &img)
 }
 
 ToggleButtonWidget::~ToggleButtonWidget() {}
+
+void ToggleButtonWidget::paintEvent(QPaintEvent *) {
+  QStylePainter painter(this);
+  QStyleOptionButton option;
+  initStyleOption(&option);
+  const QRect contents =
+      style()->subElementRect(QStyle::SE_PushButtonContents, &option, this);
+  option.iconSize = option.iconSize.boundedTo(contents.size());
+  painter.drawControl(QStyle::CE_PushButton, option);
+}
 
 void ToggleButtonWidget::eventToggled(bool checked) {
   setIcon(checked ? icoChecked : icoUnchecked);

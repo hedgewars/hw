@@ -29,6 +29,7 @@
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QRegularExpressionValidator>
+#include <QScrollArea>
 #include <QSpinBox>
 
 #include "FreqSpinBox.h"
@@ -43,9 +44,6 @@ QLayout* PageScheme::bodyLayoutDefinition() {
 
   QGridLayout* gl = new QGridLayout();
   gb->setLayout(gl);
-  QSizePolicy sp;
-  sp.setVerticalPolicy(QSizePolicy::MinimumExpanding);
-  sp.setHorizontalPolicy(QSizePolicy::Expanding);
 
   pageLayout->addWidget(gb, 1, 0, 13, 5);
 
@@ -62,13 +60,14 @@ QLayout* PageScheme::bodyLayoutDefinition() {
       "background-color: #130f2c; background-image:url();"
       "}");
 
-  gbGameModes->setSizePolicy(sp);
-  gbBasicSettings->setSizePolicy(sp);
-  gl->addWidget(gbGameModes, 0, 0, 1, 3, Qt::AlignTop);
-  gl->addWidget(gbBasicSettings, 0, 3, 1, 3, Qt::AlignTop);
+  gbGameModes->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::MinimumExpanding);
+  QHBoxLayout* panels = new QHBoxLayout();
+  panels->addWidget(gbGameModes, 2, Qt::AlignTop);
+  gl->addLayout(panels, 0, 0, 1, 6);
 
   QGridLayout* glGMLayout = new QGridLayout(gbGameModes);
   QGridLayout* glBSLayout = new QGridLayout(gbBasicSettings);
+  glBSLayout->setContentsMargins(0, -1, 0, -1);
   gbGameModes->setLayout(glGMLayout);
   gbBasicSettings->setLayout(glBSLayout);
   // Left
@@ -600,7 +599,14 @@ QLayout* PageScheme::bodyLayoutDefinition() {
   LE_ScriptParam->setMaxLength(240);
   glBSLayout->addWidget(LE_ScriptParam, 18, 2, 1, 1);
 
-  L_name = new QLabel(gbBasicSettings);
+  QScrollArea* settingsArea = new QScrollArea(gb);
+  settingsArea->setFrameShape(QFrame::NoFrame);
+  settingsArea->setWidgetResizable(true);
+  settingsArea->setWidget(gbBasicSettings);
+  settingsArea->viewport()->setAutoFillBackground(false);
+  panels->addWidget(settingsArea, 3);
+
+  L_name = new QLabel(gb);
   L_name->setText(QLabel::tr("Scheme Name:"));
 
   LE_name = new QLineEdit(this);
