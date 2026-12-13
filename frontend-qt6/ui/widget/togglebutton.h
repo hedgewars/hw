@@ -33,6 +33,9 @@ class ToggleButtonWidget : public QPushButton {
   ToggleButtonWidget(QWidget *parent, const QString &img);
   ~ToggleButtonWidget();
 
+ protected:
+  void paintEvent(QPaintEvent *event) override;
+
  private:
   QIcon icoUnchecked;
   QIcon icoChecked;

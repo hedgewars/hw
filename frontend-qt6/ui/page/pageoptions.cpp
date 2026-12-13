@@ -454,6 +454,7 @@ QLayout *PageOptions::bodyLayoutDefinition() {
 
       tagsContainer = new QWidget();
       QHBoxLayout *tagsLayout = new QHBoxLayout(tagsContainer);
+      tagsLayout->setContentsMargins(0, 0, 0, 0);
       tagsLayout->setSpacing(0);
       groupGame->layout()->addWidget(tagsContainer, 15, 0, 1, 2);
 
