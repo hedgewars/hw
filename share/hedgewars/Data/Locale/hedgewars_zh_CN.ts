@@ -39,7 +39,7 @@
     <message>
         <source>%1: %2</source>
         <extracomment>Part of credits. %1: Description of contribution. %2: Contributor name</extracomment>
-        <translation></translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <source>&lt;a href=&quot;https://gcc.gnu.org&quot;&gt;GCC&lt;/a&gt;: %1</source>
@@ -56,12 +56,12 @@
     <message>
         <source>%1 &amp;lt;%2&amp;gt;</source>
         <extracomment>Part of credits. %1: Contributor name. %2: E-mail address</extracomment>
-        <translation></translation>
+        <translation>%1 &amp;lt;%2&amp;gt;</translation>
     </message>
     <message>
         <source>%1: %2 &amp;lt;%3&amp;gt;</source>
         <extracomment>Part of credits. %1: Description of contribution. %2: Contributor name. %3: E-mail address</extracomment>
-        <translation></translation>
+        <translation>%1: %2 &amp;lt;%3&amp;gt;</translation>
     </message>
     <message>
         <source>Extended Credits</source>
@@ -69,7 +69,7 @@
     </message>
     <message>
         <source>%1 (alias %2)</source>
-        <translation></translation>
+        <translation>%1（别名 %2）</translation>
     </message>
     <message>
         <source>&lt;a href=&quot;https://libav.org&quot;&gt;libavformat&lt;/a&gt;: %1.%2.%3</source>
@@ -94,7 +94,7 @@
     </message>
     <message>
         <source>&lt;a href=&quot;https://visualstudio.microsoft.com&quot;&gt;VC++&lt;/a&gt;: %1</source>
-        <translation></translation>
+        <translation>&lt;a href=&quot;https://visualstudio.microsoft.com&quot;&gt;VC++&lt;/a&gt;: %1</translation>
     </message>
     <message>
         <source>An extended credits list can be found in the CREDITS text file.</source>
@@ -237,7 +237,7 @@
     </message>
     <message numerus="yes">
         <source>Every %1 turn</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>每 %1 回合</numerusform>
         </translation>
     </message>
@@ -307,7 +307,7 @@
     </message>
     <message numerus="yes">
         <source>%1 day</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1 天</numerusform>
         </translation>
     </message>
@@ -317,13 +317,13 @@
     </message>
     <message numerus="yes">
         <source>%1 hours</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1 时</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%1 minutes</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1 分</numerusform>
         </translation>
     </message>
@@ -356,13 +356,13 @@ Please check your installation!</source>
     </message>
     <message numerus="yes">
         <source>%1 days</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1 天</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%1 hour</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1 时</numerusform>
         </translation>
     </message>
@@ -385,52 +385,52 @@ Please check your installation!</source>
     <message>
         <source>Usage</source>
         <comment>command-line</comment>
-        <translation type="unfinished">使用情况</translation>
+        <translation>使用情况</translation>
     </message>
     <message>
         <source>OPTION</source>
         <comment>command-line</comment>
-        <translation type="unfinished">选项</translation>
+        <translation>选项</translation>
     </message>
     <message>
         <source>CONNECTSTRING</source>
         <comment>command-line</comment>
-        <translation type="unfinished">CONNECTSTRING</translation>
+        <translation>连接字符串</translation>
     </message>
     <message>
         <source>Options</source>
         <comment>command-line</comment>
-        <translation type="unfinished">选项</translation>
+        <translation>选项</translation>
     </message>
     <message>
         <source>Display this help</source>
         <comment>command-line</comment>
-        <translation type="unfinished">显示这个帮助</translation>
+        <translation>显示此帮助信息</translation>
     </message>
     <message>
         <source>Custom path for configuration data and user data</source>
         <comment>command-line</comment>
-        <translation type="unfinished">配置和用户数据的自定义路径</translation>
+        <translation>配置数据和用户数据的自定义路径</translation>
     </message>
     <message>
         <source>Custom path to the game data folder</source>
         <comment>command-line</comment>
-        <translation type="unfinished">游戏数据的自定义路径</translation>
+        <translation>游戏数据文件夹的自定义路径</translation>
     </message>
     <message>
         <source>Hedgewars can use a %1 (e.g. &quot;%2&quot;) to connect on start.</source>
         <comment>command-line</comment>
-        <translation type="unfinished">刺猬在开始时可以用 %1 (如 &quot;%2&quot;) 来连接。</translation>
+        <translation>Hedgewars 启动时可以使用 %1（如 &quot;%2&quot;）进行连接。</translation>
     </message>
     <message>
         <source>Malformed option argument: %1</source>
         <comment>command-line</comment>
-        <translation type="unfinished">畸形选项参数: %1</translation>
+        <translation>选项参数格式错误: %1</translation>
     </message>
     <message>
         <source>Unknown option argument: %1</source>
         <comment>command-line</comment>
-        <translation type="unfinished">未知的选项参数: %1</translation>
+        <translation>未知的选项参数: %1</translation>
     </message>
 </context>
 <context>
@@ -649,12 +649,12 @@ Password:</source>
     <message>
         <source>Hedgewars Demo File</source>
         <comment>File Types</comment>
-        <translation type="unfinished">刺猬战争 Demo 文件</translation>
+        <translation>刺猬战争 Demo 文件</translation>
     </message>
     <message>
         <source>Hedgewars Save File</source>
         <comment>File Types</comment>
-        <translation type="unfinished">刺猬战争保存文件</translation>
+        <translation>刺猬战争存档文件</translation>
     </message>
 </context>
 <context>
@@ -891,7 +891,7 @@ Last engine message:
     </message>
     <message>
         <source>WFC</source>
-        <translation type="unfinished"></translation>
+        <translation>波函数坍缩 (WFC)</translation>
     </message>
 </context>
 <context>
@@ -1117,7 +1117,7 @@ Last engine message:
     </message>
     <message numerus="yes">
         <source>%1 seconds</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1 秒</numerusform>
         </translation>
     </message>
@@ -1386,39 +1386,39 @@ Last engine message:
     <name>PageGameStats</name>
     <message numerus="yes">
         <source>A total of &lt;b&gt;%1&lt;/b&gt; hedgehog(s) were killed during this round.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>这一局共杀死了&lt;b&gt;%1&lt;/b&gt;个刺猬。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>The best killer is &lt;b&gt;%1&lt;/b&gt; with &lt;b&gt;%2&lt;/b&gt; kills in a turn.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>最优秀的杀手是 &lt;b&gt;%1&lt;/b&gt;，一个回合 &lt;b&gt;%2&lt;/b&gt; 杀。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>(%1 crate(s))</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>(%1 箱子)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>The best shot award was won by &lt;b&gt;%1&lt;/b&gt; with &lt;b&gt;%2&lt;/b&gt; pts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>&lt;b&gt;%1&lt;/b&gt; 以 &lt;b&gt;%2&lt;/b&gt; 分获得最佳射击奖。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>(%1 kill)</source>
         <extracomment>Number of kills in stats screen, written after the team name</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>(%1 杀)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>(%1 point(s))</source>
         <extracomment>Number of points in stats screen, written after the team name</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>(%1 分)</numerusform>
         </translation>
     </message>
@@ -1433,7 +1433,7 @@ Last engine message:
     <message numerus="yes">
         <source>(%1 %2)</source>
         <extracomment>For custom number of points in the stats screen, written after the team name. %1 is the number, %2 is the word. Example: “4 points”</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>(%1 %2)</numerusform>
         </translation>
     </message>
@@ -1447,13 +1447,13 @@ Last engine message:
     </message>
     <message numerus="yes">
         <source>&lt;b&gt;%1&lt;/b&gt; thought it&apos;s good to shoot their own hedgehogs for &lt;b&gt;%2&lt;/b&gt; pts.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>&lt;b&gt;%1&lt;/b&gt; 误伤队友获得 &lt;b&gt;%2&lt;/b&gt; 分。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>&lt;b&gt;%1&lt;/b&gt; killed &lt;b&gt;%2&lt;/b&gt; of their own hedgehogs.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>&lt;b&gt;%1&lt;/b&gt; 杀死 &lt;b&gt;%2&lt;/b&gt; 个队友。</numerusform>
         </translation>
     </message>
@@ -1464,13 +1464,13 @@ Last engine message:
     <message numerus="yes">
         <source>(%L1 second(s))</source>
         <extracomment>Time in seconds</extracomment>
-        <translation type="unfinished">
+        <translation>
             <numerusform>(%L1 秒)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>&lt;b&gt;%1&lt;/b&gt; was scared and skipped turn &lt;b&gt;%2&lt;/b&gt; times.</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>&lt;b&gt;%1&lt;/b&gt; 很害怕并跳过 &lt;b&gt;%2&lt;/b&gt; 个回合。</numerusform>
         </translation>
     </message>
@@ -1872,7 +1872,7 @@ Last engine message:
     </message>
     <message numerus="yes">
         <source>%1 players online</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1 玩家在线</numerusform>
         </translation>
     </message>
@@ -2238,7 +2238,7 @@ Last engine message:
     </message>
     <message numerus="yes">
         <source>%1 bytes</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>%1 字节</numerusform>
         </translation>
     </message>
@@ -2262,13 +2262,13 @@ Last engine message:
     <message>
         <source>Date: %1
 </source>
-        <translation type="unfinished">日期: %1
+        <translation>日期: %1
 </translation>
     </message>
     <message>
         <source>Size: %1
 </source>
-        <translation type="unfinished">大小: %1
+        <translation>大小: %1
 </translation>
     </message>
 </context>
@@ -2340,7 +2340,7 @@ Last engine message:
     </message>
     <message>
         <source>Show incompatible</source>
-        <translation type="unfinished"></translation>
+        <translation>显示不兼容的游戏</translation>
     </message>
 </context>
 <context>
@@ -2888,7 +2888,7 @@ Do you really want to quit?</source>
     </message>
     <message numerus="yes">
         <source>Do you really want to remove %1 file(s)?</source>
-        <translation type="unfinished">
+        <translation>
             <numerusform>你确定要删除 %1 个文件？</numerusform>
         </translation>
     </message>
@@ -3309,7 +3309,7 @@ You seem to be new around here. Would you like to play some training missions fi
     </message>
     <message>
         <source>Version</source>
-        <translation type="unfinished"></translation>
+        <translation>版本</translation>
     </message>
 </context>
 <context>
@@ -3829,7 +3829,7 @@ If this keeps happening, please click the &apos;%2&apos; button in the main menu
     </message>
     <message>
         <source>Menu</source>
-        <translation></translation>
+        <translation>菜单键</translation>
     </message>
     <message>
         <source>D-pad</source>
@@ -3877,7 +3877,7 @@ If this keeps happening, please click the &apos;%2&apos; button in the main menu
     </message>
     <message>
         <source>Keypad Enter</source>
-        <translation></translation>
+        <translation>数字小键盘 Enter</translation>
     </message>
     <message>
         <source>Right trigger</source>
@@ -3988,7 +3988,7 @@ If this keeps happening, please click the &apos;%2&apos; button in the main menu
     <message>
         <source>(QWERTY)</source>
         <extracomment>Name of QWERTY US keyboard layout</extracomment>
-        <translation></translation>
+        <translation>(QWERTY)</translation>
     </message>
     <message>
         <source>Back button</source>
@@ -4022,7 +4022,7 @@ If this keeps happening, please click the &apos;%2&apos; button in the main menu
     <message>
         <source>Left GUI</source>
         <extracomment>Windows key / Command key / Meta key /Super key (left)</extracomment>
-        <translation></translation>
+        <translation>左 Windows 键</translation>
     </message>
     <message>
         <source>Keyboard</source>
@@ -4030,63 +4030,63 @@ If this keeps happening, please click the &apos;%2&apos; button in the main menu
     </message>
     <message>
         <source>Keypad 0</source>
-        <translation></translation>
+        <translation>数字小键盘 0</translation>
     </message>
     <message>
         <source>Keypad 1</source>
-        <translation></translation>
+        <translation>数字小键盘 1</translation>
     </message>
     <message>
         <source>Keypad 2</source>
-        <translation></translation>
+        <translation>数字小键盘 2</translation>
     </message>
     <message>
         <source>Keypad 3</source>
-        <translation></translation>
+        <translation>数字小键盘 3</translation>
     </message>
     <message>
         <source>Keypad 4</source>
-        <translation></translation>
+        <translation>数字小键盘 4</translation>
     </message>
     <message>
         <source>Keypad 5</source>
-        <translation></translation>
+        <translation>数字小键盘 5</translation>
     </message>
     <message>
         <source>Keypad 6</source>
-        <translation></translation>
+        <translation>数字小键盘 6</translation>
     </message>
     <message>
         <source>Keypad 7</source>
-        <translation></translation>
+        <translation>数字小键盘 7</translation>
     </message>
     <message>
         <source>Keypad 8</source>
-        <translation></translation>
+        <translation>数字小键盘 8</translation>
     </message>
     <message>
         <source>Keypad 9</source>
-        <translation></translation>
+        <translation>数字小键盘 9</translation>
     </message>
     <message>
         <source>Keypad *</source>
-        <translation></translation>
+        <translation>数字小键盘 *</translation>
     </message>
     <message>
         <source>Keypad +</source>
-        <translation></translation>
+        <translation>数字小键盘 +</translation>
     </message>
     <message>
         <source>Keypad -</source>
-        <translation></translation>
+        <translation>数字小键盘 -</translation>
     </message>
     <message>
         <source>Keypad .</source>
-        <translation></translation>
+        <translation>数字小键盘 .</translation>
     </message>
     <message>
         <source>Keypad /</source>
-        <translation></translation>
+        <translation>数字小键盘 /</translation>
     </message>
     <message>
         <source>Left Ctrl</source>
@@ -4095,7 +4095,7 @@ If this keeps happening, please click the &apos;%2&apos; button in the main menu
     <message>
         <source>Right GUI</source>
         <extracomment>Windows key / Command key / Meta key /Super key (right)</extracomment>
-        <translation></translation>
+        <translation>右 Windows 键</translation>
     </message>
     <message>
         <source>Right Alt</source>
